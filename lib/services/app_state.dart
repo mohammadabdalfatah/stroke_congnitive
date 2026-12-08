@@ -1,7 +1,8 @@
 import 'dart:convert';
-import 'dart:io';
+
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
+
+import 'local_storage.dart';
 
 // سجل التمرين
 class ExerciseRecord {
@@ -367,21 +368,10 @@ class AppState extends ChangeNotifier {
         'This platform is a support tool for cognitive rehabilitation and does not replace medical diagnosis or professional evaluation.',
       );
 
-  Future<File> _getStorageFile() async {
-    final directory = await getApplicationDocumentsDirectory();
-    return File('${directory.path}/patients_data_final_v10.json');
-  }
-
-  Future<File> _getDoctorsStorageFile() async {
-    final directory = await getApplicationDocumentsDirectory();
-    return File('${directory.path}/doctors_data_v1.json');
-  }
-
   Future<void> _loadData() async {
     try {
-      final file = await _getStorageFile();
-      if (await file.exists()) {
-        final data = await file.readAsString();
+      final data = await LocalStore.read('patients_data_final_v10.json');
+      if (data != null && data.isNotEmpty) {
         final decoded = json.decode(data) as Map<String, dynamic>;
         _registeredPatients = decoded.map(
           (key, value) => MapEntry(key, PatientUser.fromJson(value)),
@@ -397,9 +387,8 @@ class AppState extends ChangeNotifier {
     }
 
     try {
-      final doctorsFile = await _getDoctorsStorageFile();
-      if (await doctorsFile.exists()) {
-        final data = await doctorsFile.readAsString();
+      final data = await LocalStore.read('doctors_data_v1.json');
+      if (data != null && data.isNotEmpty) {
         final decoded = json.decode(data) as Map<String, dynamic>;
         _registeredDoctors.addAll(
           decoded
@@ -415,11 +404,10 @@ class AppState extends ChangeNotifier {
 
   Future<void> _saveData() async {
     try {
-      final file = await _getStorageFile();
       final data = json.encode(
         _registeredPatients.map((key, value) => MapEntry(key, value.toJson())),
       );
-      await file.writeAsString(data);
+      await LocalStore.write('patients_data_final_v10.json', data);
     } catch (e) {
       debugPrint('Error saving: $e');
     }
@@ -427,11 +415,10 @@ class AppState extends ChangeNotifier {
 
   Future<void> _saveDoctors() async {
     try {
-      final file = await _getDoctorsStorageFile();
       final data = json.encode(
         _registeredDoctors.map((key, value) => MapEntry(key, value.toJson())),
       );
-      await file.writeAsString(data);
+      await LocalStore.write('doctors_data_v1.json', data);
     } catch (e) {
       debugPrint('Error saving doctors: $e');
     }
