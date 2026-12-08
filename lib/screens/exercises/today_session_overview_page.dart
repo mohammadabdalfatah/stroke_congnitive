@@ -70,6 +70,7 @@ class TodaySessionOverviewPage extends StatelessWidget {
                         crossAxisCount: 2,
                         crossAxisSpacing: 16,
                         mainAxisSpacing: 16,
+                        childAspectRatio: 0.8,
                       ),
                       itemCount: exercisesToShow.length,
                       itemBuilder: (context, index) {
@@ -105,12 +106,15 @@ class TodaySessionOverviewPage extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       elevation: 4,
                     ),
-                    child: Text(
-                      state.tr(
-                        'بدء الجلسة المخصصة (${exercisesToShow.length} تمارين)',
-                        'Start Prescribed Session (${exercisesToShow.length} Ex)',
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        state.tr(
+                          'بدء الجلسة المخصصة (${exercisesToShow.length} تمارين)',
+                          'Start Prescribed Session (${exercisesToShow.length} Ex)',
+                        ),
+                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
                       ),
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
                     ),
                   ),
                 ),
@@ -148,10 +152,19 @@ class TodaySessionOverviewPage extends StatelessWidget {
               child: Icon(icon, size: 40, color: const Color(0xFF159A9C)),
             ),
             const SizedBox(height: 15),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Center(
+                  child: Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+                  ),
+                ),
+              ),
             ),
           ],
         ),

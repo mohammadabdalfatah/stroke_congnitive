@@ -61,8 +61,8 @@ class _AttentionExercisePageState extends State<AttentionExercisePage> {
     return Scaffold(
       appBar: AppBar(title: Text(state.tr('تمرين الانتباه', 'Attention Exercise'))),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(30),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(28),
           child: Column(
             children: [
               Text(
@@ -70,7 +70,7 @@ class _AttentionExercisePageState extends State<AttentionExercisePage> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 30),
               // الشكل المستهدف للتوضيح
               Container(
                 width: 100,
@@ -82,9 +82,10 @@ class _AttentionExercisePageState extends State<AttentionExercisePage> {
                 ),
                 child: const Icon(Icons.circle, size: 60, color: Color(0xFF159A9C)),
               ),
-              const Spacer(),
+              const SizedBox(height: 30),
               GridView.builder(
                 shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
                   crossAxisSpacing: 20,
@@ -109,7 +110,7 @@ class _AttentionExercisePageState extends State<AttentionExercisePage> {
                   );
                 },
               ),
-              const Spacer(),
+              const SizedBox(height: 20),
             ],
           ),
         ),

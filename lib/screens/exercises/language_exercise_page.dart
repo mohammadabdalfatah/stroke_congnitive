@@ -84,7 +84,7 @@ class _LanguageExercisePageState extends State<LanguageExercisePage> {
         title: Text(state.tr('تمرين اللغة والفهم', 'Language Exercise')),
       ),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -109,7 +109,7 @@ class _LanguageExercisePageState extends State<LanguageExercisePage> {
                   ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(height: 30),
               GridView.builder(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
@@ -153,7 +153,7 @@ class _LanguageExercisePageState extends State<LanguageExercisePage> {
                   );
                 },
               ),
-              const Spacer(),
+              const SizedBox(height: 20),
             ],
           ),
         ),

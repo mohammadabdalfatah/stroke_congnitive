@@ -114,34 +114,51 @@ class WeeklyPlanPage extends StatelessWidget {
                           ),
                         ),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(
-                              day,
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.bold,
-                                color: isActive
-                                    ? const Color(0xFF159A9C)
-                                    : Colors.grey,
+                            Expanded(
+                              child: Text(
+                                day,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.bold,
+                                  color: isActive
+                                      ? const Color(0xFF159A9C)
+                                      : Colors.grey,
+                                ),
                               ),
                             ),
+                            const SizedBox(width: 8),
                             if (isActive)
                               Row(
+                                mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(state.tr('يوجد جلسة', 'Session Active'),
+                                  Flexible(
+                                    child: Text(
+                                      state.tr('يوجد جلسة', 'Session Active'),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                           fontSize: 16,
-                                          color: Color(0xFF159A9C))),
+                                          color: Color(0xFF159A9C)),
+                                    ),
+                                  ),
                                   const SizedBox(width: 8),
                                   const Icon(Icons.check_circle,
                                       color: Color(0xFF159A9C)),
                                 ],
                               )
                             else
-                              Text(state.tr('يوم راحة', 'Rest Day'),
+                              Flexible(
+                                child: Text(
+                                  state.tr('يوم راحة', 'Rest Day'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                   style: const TextStyle(
-                                      fontSize: 16, color: Colors.grey)),
+                                      fontSize: 16, color: Colors.grey),
+                                ),
+                              ),
                           ],
                         ),
                       );

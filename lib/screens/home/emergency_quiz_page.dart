@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/app_state.dart';
+import '../../widgets/fill_scroll_view.dart';
 
 class EmergencyQuizPage extends StatefulWidget {
   const EmergencyQuizPage({super.key});
@@ -67,15 +68,18 @@ class _EmergencyQuizPageState extends State<EmergencyQuizPage> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
+        scrollable: true,
         backgroundColor: Colors.red[50],
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             const Icon(Icons.report_problem, color: Colors.red, size: 30),
             const SizedBox(width: 10),
-            Text(
-              AppState.instance.tr('تنبيه خطير!', 'Emergency Alert!'),
-              style: const TextStyle(color: Colors.red, fontSize: 26, fontWeight: FontWeight.bold),
+            Expanded(
+              child: Text(
+                AppState.instance.tr('تنبيه خطير!', 'Emergency Alert!'),
+                style: const TextStyle(color: Colors.red, fontSize: 26, fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         ),
@@ -105,6 +109,7 @@ class _EmergencyQuizPageState extends State<EmergencyQuizPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(AppState.instance.tr('لا توجد أعراض حرجة', 'No Critical Symptoms')),
         content: Text(
@@ -148,7 +153,7 @@ class _EmergencyQuizPageState extends State<EmergencyQuizPage> {
         onPageChanged: (page) => setState(() => _currentPage = page),
         itemCount: questions.length,
         itemBuilder: (context, index) {
-          return Padding(
+          return FillScrollView(
             padding: const EdgeInsets.all(30),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/app_state.dart';
+import '../../widgets/fill_scroll_view.dart';
 import 'today_session_overview_page.dart';
 
 class TodaysSessionPage extends StatefulWidget {
@@ -134,7 +135,7 @@ class _TodaysSessionPageState extends State<TodaysSessionPage> {
         ),
       ),
       body: SafeArea(
-        child: Padding(
+        child: FillScrollView(
           padding: const EdgeInsets.all(22),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -142,13 +143,23 @@ class _TodaysSessionPageState extends State<TodaysSessionPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    '${state.tr("المرحلة", "Step")} $currentStep ${state.tr("من 5", "of 5")}',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF159A9C)),
+                  Expanded(
+                    child: Text(
+                      '${state.tr("المرحلة", "Step")} $currentStep ${state.tr("من 5", "of 5")}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF159A9C)),
+                    ),
                   ),
-                  Text(
-                    current['domain'],
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      current['domain'],
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.end,
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+                    ),
                   ),
                 ],
               ),

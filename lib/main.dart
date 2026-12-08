@@ -79,6 +79,35 @@ class StrokeCognitiveApp extends StatelessWidget {
             ),
           ),
           locale: state.locale,
+          builder: (context, child) {
+            final media = MediaQuery.of(context);
+            final isDark = state.themeMode == ThemeMode.dark;
+            return MediaQuery(
+              // Keep accessibility scaling, but stop it from breaking the layout.
+              data: media.copyWith(
+                textScaler: media.textScaler.clamp(
+                  minScaleFactor: 1.0,
+                  maxScaleFactor: 1.3,
+                ),
+              ),
+              child: ColoredBox(
+                color:
+                    isDark ? const Color(0xFF0B1120) : const Color(0xFFE8F1F5),
+                child: Center(
+                  child: ConstrainedBox(
+                    // On tablets and desktop, keep the same phone layout and
+                    // centre it instead of stretching the design.
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: SizedBox(
+                      width: double.infinity,
+                      height: double.infinity,
+                      child: child,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          },
           localizationsDelegates: const [
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,

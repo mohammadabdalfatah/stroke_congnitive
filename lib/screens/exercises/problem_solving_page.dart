@@ -83,7 +83,7 @@ class _ProblemSolvingPageState extends State<ProblemSolvingPage> {
                 state.tr('(اسحب العناصر للأعلى وللأسفل)', '(Drag items up or down)'),
                 style: const TextStyle(fontSize: 18, color: Colors.grey),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
               Expanded(
                 child: ReorderableListView.builder(
                   itemCount: steps.length,
@@ -120,7 +120,7 @@ class _ProblemSolvingPageState extends State<ProblemSolvingPage> {
                   },
                 ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
                 height: 65,
@@ -130,9 +130,12 @@ class _ProblemSolvingPageState extends State<ProblemSolvingPage> {
                     backgroundColor: const Color(0xFF159A9C),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
-                  child: Text(
-                    state.tr('تأكيد الترتيب', 'Confirm Order'),
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      state.tr('تأكيد الترتيب', 'Confirm Order'),
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+                    ),
                   ),
                 ),
               ),

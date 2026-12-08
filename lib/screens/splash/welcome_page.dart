@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/app_state.dart';
 import '../login/login_page.dart';
 import '../../widgets/app_logo.dart';
+import '../../widgets/fill_scroll_view.dart';
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
@@ -11,14 +12,13 @@ class WelcomePage extends StatelessWidget {
     final state = AppState.instance;
     return Scaffold(
       body: SafeArea(
-        child: Padding(
+        child: FillScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 30.0, vertical: 40),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Spacer(),
-              const AppLogo(size: 140),
-              const Spacer(),
+              const AppLogo(size: 140, showCaption: false),
+              const SizedBox(height: 45),
               Text(
                 state.tr('منصة التأهيل المعرفي', 'Cognitive Rehab'),
                 style: const TextStyle(
@@ -41,7 +41,7 @@ class WelcomePage extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              const Spacer(),
+              const SizedBox(height: 45),
               SizedBox(
                 width: double.infinity,
                 height: 70,
@@ -57,9 +57,12 @@ class WelcomePage extends StatelessWidget {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                     elevation: 5,
                   ),
-                  child: Text(
-                    state.tr('ابدأ الآن', 'Get Started'),
-                    style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      state.tr('ابدأ الآن', 'Get Started'),
+                      style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white),
+                    ),
                   ),
                 ),
               ),

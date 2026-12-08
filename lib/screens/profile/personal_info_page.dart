@@ -236,6 +236,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       value: _gender,
+                      isExpanded: true,
                       decoration: _decoration(
                         state.tr('الجنس', 'Gender'),
                         Icons.wc_outlined,
@@ -286,6 +287,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 value: _affectedSide,
+                isExpanded: true,
                 decoration: _decoration(
                   state.tr('الجانب المصاب', 'Affected side'),
                   Icons.accessibility_new,
@@ -382,12 +384,14 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
           ),
         ),
         const SizedBox(width: 8),
-        Text(
-          text,
-          style: const TextStyle(
-            fontSize: 19,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF123B66),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF123B66),
+            ),
           ),
         ),
       ],

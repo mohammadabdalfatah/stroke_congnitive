@@ -189,7 +189,9 @@ class CognitiveProfilePage extends StatelessWidget {
             children: [
               Icon(icon, color: color, size: 28),
               const SizedBox(width: 12),
-              Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
+              Expanded(
+                child: Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
+              ),
             ],
           ),
           const SizedBox(height: 15),

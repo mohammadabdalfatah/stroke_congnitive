@@ -74,7 +74,7 @@ class _VisualPerceptionPageState extends State<VisualPerceptionPage> {
         ),
       ),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,7 +84,7 @@ class _VisualPerceptionPageState extends State<VisualPerceptionPage> {
                 style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 30),
               
               // الشكل الأساسي
               Center(
@@ -100,7 +100,7 @@ class _VisualPerceptionPageState extends State<VisualPerceptionPage> {
                 ),
               ),
               
-              const Spacer(),
+              const SizedBox(height: 30),
               
               // الخيارات
               Wrap(
@@ -125,7 +125,7 @@ class _VisualPerceptionPageState extends State<VisualPerceptionPage> {
                 }).toList(),
               ),
               
-              const Spacer(),
+              const SizedBox(height: 25),
             ],
           ),
         ),

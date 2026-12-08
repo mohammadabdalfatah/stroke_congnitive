@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/app_state.dart';
+import '../../widgets/fill_scroll_view.dart';
 import 'memory_exercise_page.dart';
 import 'attention_exercise_page.dart';
 import 'reaction_exercise_page.dart';
@@ -90,7 +91,7 @@ class ExerciseInstructionsPage extends StatelessWidget {
         ),
       ),
       body: SafeArea(
-        child: Padding(
+        child: FillScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -138,9 +139,12 @@ class ExerciseInstructionsPage extends StatelessWidget {
                     backgroundColor: const Color(0xFF159A9C),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   ),
-                  child: Text(
-                    state.tr('فهمت، ابدأ الآن', 'Got it, Start Now'),
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      state.tr('فهمت، ابدأ الآن', 'Got it, Start Now'),
+                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+                    ),
                   ),
                 ),
               ),

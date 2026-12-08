@@ -62,9 +62,24 @@ class SessionSummaryPage extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
-                            _summaryStat(state.tr('الوقت', 'Time'), '${sessionMinutes.toStringAsFixed(1)} د'),
-                            _summaryStat(state.tr('التمارين', 'Exercises'), '$completedCount'),
-                            _summaryStat(state.tr('المستوى', 'Level'), '${state.userLevel}'),
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: _summaryStat(state.tr('الوقت', 'Time'), '${sessionMinutes.toStringAsFixed(1)} د'),
+                              ),
+                            ),
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: _summaryStat(state.tr('التمارين', 'Exercises'), '$completedCount'),
+                              ),
+                            ),
+                            Expanded(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: _summaryStat(state.tr('المستوى', 'Level'), '${state.userLevel}'),
+                              ),
+                            ),
                           ],
                         ),
                         const Divider(height: 40),
@@ -87,9 +102,12 @@ class SessionSummaryPage extends StatelessWidget {
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         elevation: 4,
                       ),
-                      child: Text(
-                        state.tr('عرض تقرير التقدم العام', 'View Overall Progress'),
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          state.tr('عرض تقرير التقدم العام', 'View Overall Progress'),
+                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+                        ),
                       ),
                     ),
                   ),

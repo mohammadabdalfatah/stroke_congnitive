@@ -151,6 +151,7 @@ class _AssignExercisePageState extends State<AssignExercisePage> {
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 value: _domain,
+                isExpanded: true,
                 decoration: _inputDecoration(
                   state.tr('المجال المعرفي', 'Cognitive Domain'),
                   Icons.psychology_outlined,

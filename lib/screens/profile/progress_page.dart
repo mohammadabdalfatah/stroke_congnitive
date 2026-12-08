@@ -48,24 +48,36 @@ class ProgressPage extends StatelessWidget {
                       const Spacer(),
                       // رسم بياني بسيط (خطوط)
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: List.generate(7, (index) {
                           double height = 40.0 + (index * 15.0) % 100;
                           if (!hasRecords) height = 10;
-                          return Column(
-                            children: [
-                              Container(
-                                width: 12,
-                                height: height,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF159A9C).withOpacity(index == 6 ? 1 : 0.3),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
+                          return Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 2),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  Container(
+                                    width: 12,
+                                    height: height,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF159A9C).withOpacity(index == 6 ? 1 : 0.3),
+                                      borderRadius: BorderRadius.circular(6),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      'أسبوع ${index + 1}',
+                                      maxLines: 1,
+                                      style: const TextStyle(fontSize: 10),
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 8),
-                              Text('أسبوع ${index + 1}', style: const TextStyle(fontSize: 10)),
-                            ],
+                            ),
                           );
                         }),
                       ),
@@ -101,7 +113,15 @@ class ProgressPage extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                ),
+              ),
+              const SizedBox(width: 8),
               Text('$score%', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF159A9C))),
             ],
           ),

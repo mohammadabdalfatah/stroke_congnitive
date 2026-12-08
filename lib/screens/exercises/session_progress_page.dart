@@ -37,10 +37,15 @@ class SessionProgressPage extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        state.tr('المهام المنجزة', 'Tasks Completed'),
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+                      Expanded(
+                        child: Text(
+                          state.tr('المهام المنجزة', 'Tasks Completed'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Text(
                         '$completedCount / ${assigned.length}',
                         style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF159A9C)),
@@ -130,16 +135,20 @@ class SessionProgressPage extends StatelessWidget {
         ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: isDone ? FontWeight.bold : FontWeight.w500,
-              color: isDone ? const Color(0xFF123B66) : Colors.grey.shade600,
+          Expanded(
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: isDone ? FontWeight.bold : FontWeight.w500,
+                color: isDone ? const Color(0xFF123B66) : Colors.grey.shade600,
+              ),
             ),
           ),
+          const SizedBox(width: 8),
           Icon(
             isDone ? Icons.check_circle : Icons.circle_outlined,
             color: isDone ? const Color(0xFF159A9C) : Colors.grey.shade300,

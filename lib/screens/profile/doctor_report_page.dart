@@ -53,10 +53,15 @@ class DoctorReportPage extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Icon(Icons.medical_services, color: Color(0xFF159A9C), size: 40),
-                        Text(
-                          state.tr('تقرير الحالة المعرفية', 'Cognitive Status Report'),
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            state.tr('تقرير الحالة المعرفية', 'Cognitive Status Report'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+                          ),
                         ),
+                        const SizedBox(width: 10),
                         const Icon(Icons.health_and_safety, color: Color(0xFF159A9C), size: 40),
                       ],
                     ),
@@ -151,10 +156,21 @@ class DoctorReportPage extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.grey)),
-          Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF123B66))),
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.grey),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+            ),
+          ),
         ],
       ),
     );
@@ -176,7 +192,14 @@ class DoctorReportPage extends StatelessWidget {
           Expanded(
             child: Text(label, style: const TextStyle(fontSize: 17, color: Color(0xFF123B66))),
           ),
-          Text(value, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: Color(0xFF159A9C))),
+          const SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.bold, color: Color(0xFF159A9C)),
+            ),
+          ),
         ],
       ),
     );
@@ -189,9 +212,11 @@ class DoctorReportPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(domain, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+              Expanded(
+                child: Text(domain, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600)),
+              ),
+              const SizedBox(width: 8),
               Text('$score%', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
             ],
           ),

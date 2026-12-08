@@ -203,12 +203,14 @@ class _DoctorLoginPageState extends State<DoctorLoginPage> {
                           size: 22,
                         ),
                         const SizedBox(width: 8),
-                        Text(
-                          state.tr('حساب تجريبي', 'Demo account'),
-                          style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF123B66),
+                        Expanded(
+                          child: Text(
+                            state.tr('حساب تجريبي', 'Demo account'),
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF123B66),
+                            ),
                           ),
                         ),
                       ],

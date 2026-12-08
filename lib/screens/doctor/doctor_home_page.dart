@@ -242,15 +242,19 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
             const SizedBox(height: 18),
             Row(
               children: [
-                Text(
-                  state.tr('قائمة المرضى', 'Patients List'),
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF123B66),
+                Expanded(
+                  child: Text(
+                    state.tr('قائمة المرضى', 'Patients List'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF123B66),
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 8),
                 Text(
                   '${patients.length}',
                   style: const TextStyle(fontSize: 16, color: Colors.grey),

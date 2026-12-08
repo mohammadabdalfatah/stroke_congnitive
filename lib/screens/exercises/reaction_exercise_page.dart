@@ -129,7 +129,7 @@ class _ReactionExercisePageState extends State<ReactionExercisePage> {
         title: Text(state.tr('تمرين سرعة الاستجابة', 'Reaction Speed')),
       ),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(30),
           child: Column(
             children: [
@@ -139,12 +139,12 @@ class _ReactionExercisePageState extends State<ReactionExercisePage> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
               ),
-              const Spacer(),
+              const SizedBox(height: 40),
               GestureDetector(
                 onTap: _tap,
                 child: Container(
-                  width: 250,
-                  height: 250,
+                  width: min(MediaQuery.sizeOf(context).width - 80, 250.0),
+                  height: min(MediaQuery.sizeOf(context).width - 80, 250.0),
                   decoration: BoxDecoration(
                     color: isReady ? Colors.green : Colors.grey.shade200,
                     shape: BoxShape.circle,
@@ -164,7 +164,7 @@ class _ReactionExercisePageState extends State<ReactionExercisePage> {
                   ),
                 ),
               ),
-              const Spacer(),
+              const SizedBox(height: 40),
               Text(
                 state.tr('هذا التمرين يقيس سرعة معالجة الدماغ للمثيرات البصرية.', 'This drill measures brain processing speed of visual stimuli.'),
                 textAlign: TextAlign.center,

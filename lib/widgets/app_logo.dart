@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 
 class AppLogo extends StatelessWidget {
   final double size;
-  const AppLogo({super.key, this.size = 100});
+  final bool showCaption;
+  const AppLogo({super.key, this.size = 100, this.showCaption = true});
 
   @override
   Widget build(BuildContext context) {
@@ -41,22 +42,24 @@ class AppLogo extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 12),
-        const Text(
-          'منصة التأهيل المعرفي',
-          style: TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF123B66),
+        if (showCaption) ...[
+          const SizedBox(height: 12),
+          const Text(
+            'منصة التأهيل المعرفي',
+            style: TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF123B66),
+            ),
           ),
-        ),
-        const Text(
-          'رحلة معرفية كل يوم نحو قدرات أفضل',
-          style: TextStyle(
-            fontSize: 14,
-            color: Color(0xFF526577),
+          const Text(
+            'رحلة معرفية كل يوم نحو قدرات أفضل',
+            style: TextStyle(
+              fontSize: 14,
+              color: Color(0xFF526577),
+            ),
           ),
-        ),
+        ],
       ],
     );
   }
