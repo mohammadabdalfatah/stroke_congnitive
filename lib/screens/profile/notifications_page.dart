@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+
 import '../../services/app_state.dart';
+
 import 'package:intl/intl.dart' as intl;
 
 class NotificationsPage extends StatelessWidget {
@@ -16,7 +18,7 @@ class NotificationsPage extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: Text(
-              state.tr('التنبيهات الذكية', 'AI Notifications'),
+              state.tr('التنبيهات', 'Notifications'),
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
           ),
@@ -26,11 +28,21 @@ class NotificationsPage extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.notifications_none, size: 100, color: Colors.grey),
+                        const Icon(
+                          Icons.notifications_none,
+                          size: 100,
+                          color: Colors.grey,
+                        ),
                         const SizedBox(height: 20),
                         Text(
-                          state.tr('لا توجد تنبيهات جديدة حالياً', 'No new notifications'),
-                          style: const TextStyle(fontSize: 20, color: Colors.grey),
+                          state.tr(
+                            'لا توجد تنبيهات جديدة حالياً',
+                            'No new notifications',
+                          ),
+                          style: const TextStyle(
+                            fontSize: 20,
+                            color: Colors.grey,
+                          ),
                         ),
                       ],
                     ),
@@ -45,11 +57,16 @@ class NotificationsPage extends StatelessWidget {
                       final timeStr = intl.DateFormat('hh:mm a').format(time);
 
                       return _noticeTile(
-                        icon: isAlert ? Icons.warning_amber_rounded : Icons.auto_awesome,
+                        icon: isAlert
+                            ? Icons.warning_amber_rounded
+                            : Icons.auto_awesome,
                         color: isAlert ? Colors.red : const Color(0xFF159A9C),
-                        title: isAlert 
+                        title: isAlert
                             ? state.tr('إنذار تراجع أداء', 'Early Warning')
-                            : state.tr('تحديث من محرك AI', 'AI System Update'),
+                            : state.tr(
+                                'تحديث حول أداء التمارين',
+                                'Exercise performance update',
+                              ),
                         subtitle: item['message'],
                         time: timeStr,
                       );
@@ -76,7 +93,11 @@ class NotificationsPage extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: color.withOpacity(0.3), width: 2),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 4)),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
       child: Row(
@@ -97,15 +118,27 @@ class NotificationsPage extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: color),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                        color: color,
+                      ),
                     ),
-                    Text(time, style: const TextStyle(fontSize: 14, color: Colors.grey)),
+                    Text(
+                      time,
+                      style: const TextStyle(fontSize: 14, color: Colors.grey),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 18, color: Color(0xFF526577), height: 1.4, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    color: Color(0xFF526577),
+                    height: 1.4,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ],
             ),

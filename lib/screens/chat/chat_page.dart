@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
+
 import '../../services/app_state.dart';
 
 class ChatPage extends StatefulWidget {
@@ -85,8 +86,8 @@ class _ChatPageState extends State<ChatPage> {
         final title = widget.asDoctor
             ? patient.fullName
             : (patient.doctorName.isEmpty
-                ? state.tr('الطبيب المعالج', 'Treating Doctor')
-                : patient.doctorName);
+                  ? state.tr('الطبيب المعالج', 'Treating Doctor')
+                  : patient.doctorName);
 
         return Scaffold(
           appBar: AppBar(
@@ -97,15 +98,21 @@ class _ChatPageState extends State<ChatPage> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontSize: 21, fontWeight: FontWeight.bold),
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 Text(
                   widget.asDoctor
                       ? patient.patientCode
-                      : state.tr('متاح للمتابعة والاستفسار',
-                          'Available for follow-up'),
+                      : state.tr(
+                          'متاح للمتابعة والاستفسار',
+                          'Available for follow-up',
+                        ),
                   style: const TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.normal),
+                    fontSize: 13,
+                    fontWeight: FontWeight.normal,
+                  ),
                 ),
               ],
             ),
@@ -122,7 +129,8 @@ class _ChatPageState extends State<ChatPage> {
                           itemCount: messages.length,
                           itemBuilder: (context, index) {
                             final message = messages[index];
-                            final showDate = index == 0 ||
+                            final showDate =
+                                index == 0 ||
                                 !_sameDay(
                                   messages[index - 1].sentAt,
                                   message.sentAt,
@@ -170,13 +178,14 @@ class _ChatPageState extends State<ChatPage> {
 
   Widget _messageBubble(AppState state, ChatMessage message) {
     final fromMe = message.isFromDoctor == widget.asDoctor;
-    final bubbleColor =
-        fromMe ? const Color(0xFF159A9C) : Theme.of(context).cardColor;
+    final bubbleColor = fromMe
+        ? const Color(0xFF159A9C)
+        : Theme.of(context).cardColor;
     final textColor = fromMe
         ? Colors.white
         : (Theme.of(context).brightness == Brightness.dark
-            ? Colors.white
-            : const Color(0xFF123B66));
+              ? Colors.white
+              : const Color(0xFF123B66));
     final timeStr = intl.DateFormat('hh:mm a').format(message.sentAt);
 
     return Align(
@@ -205,8 +214,9 @@ class _ChatPageState extends State<ChatPage> {
           ],
         ),
         child: Column(
-          crossAxisAlignment:
-              fromMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: fromMe
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           children: [
             if (!fromMe)
               Padding(
@@ -278,7 +288,10 @@ class _ChatPageState extends State<ChatPage> {
                     ),
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  fontSize: 18, color: Colors.grey, height: 1.5),
+                fontSize: 18,
+                color: Colors.grey,
+                height: 1.5,
+              ),
             ),
           ],
         ),
@@ -315,8 +328,10 @@ class _ChatPageState extends State<ChatPage> {
                 hintStyle: const TextStyle(fontSize: 17),
                 filled: true,
                 fillColor: const Color(0xFF159A9C).withOpacity(0.06),
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(24),
                   borderSide: BorderSide.none,

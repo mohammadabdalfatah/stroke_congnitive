@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../services/app_state.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -44,14 +45,18 @@ class _SettingsPageState extends State<SettingsPage> {
                 const Divider(),
                 _sectionTitle(state.tr('اللغة', 'Language')),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   child: SegmentedButton<String>(
                     segments: const [
                       ButtonSegment(value: 'ar', label: Text('العربية')),
                       ButtonSegment(value: 'en', label: Text('English')),
                     ],
                     selected: {state.locale.languageCode},
-                    onSelectionChanged: (values) => state.setLocale(values.first),
+                    onSelectionChanged: (values) =>
+                        state.setLocale(values.first),
                   ),
                 ),
                 const Divider(),
@@ -87,7 +92,11 @@ class _SettingsPageState extends State<SettingsPage> {
       padding: const EdgeInsets.only(right: 16, left: 16, top: 12, bottom: 4),
       child: Text(
         text,
-        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Color(0xFF159A9C)),
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.bold,
+          color: Color(0xFF159A9C),
+        ),
       ),
     );
   }

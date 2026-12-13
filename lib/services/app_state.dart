@@ -1,8 +1,9 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
-
-import 'local_storage.dart';
+import 'auth_service.dart';
+import 'patient_api.dart';
+import 'platform_storage.dart' as platform_storage;
 
 // سجل التمرين
 class ExerciseRecord {
@@ -138,6 +139,68 @@ class AssignedExercise {
       );
 }
 
+class ScheduledRehabSession {
+  final int id;
+  final String type;
+  final DateTime scheduledAt;
+  final int durationMinutes;
+  final String status;
+
+  const ScheduledRehabSession({
+    required this.id,
+    required this.type,
+    required this.scheduledAt,
+    required this.durationMinutes,
+    required this.status,
+  });
+
+  factory ScheduledRehabSession.fromJson(Map<String, dynamic> json) =>
+      ScheduledRehabSession(
+        id: (json['id'] as num?)?.toInt() ?? 0,
+        type: '${json['type'] ?? 'جلسة تأهيل معرفي'}',
+        scheduledAt:
+            DateTime.tryParse('${json['scheduledAt'] ?? ''}')?.toLocal() ??
+                DateTime.now(),
+        durationMinutes: (json['durationMinutes'] as num?)?.toInt() ?? 30,
+        status: '${json['status'] ?? 'مجدولة'}',
+      );
+}
+
+class PatientAssessmentSnapshot {
+  final int id;
+  final String type;
+  final DateTime assessedAt;
+  final int durationMinutes;
+  final int score;
+  final String status;
+  final Map<String, int> domainScores;
+
+  const PatientAssessmentSnapshot(
+      {required this.id,
+      required this.type,
+      required this.assessedAt,
+      required this.durationMinutes,
+      required this.score,
+      required this.status,
+      required this.domainScores});
+
+  factory PatientAssessmentSnapshot.fromJson(Map<String, dynamic> json) {
+    final rawScores =
+        Map<String, dynamic>.from((json['domainScores'] as Map?) ?? const {});
+    return PatientAssessmentSnapshot(
+      id: (json['id'] as num?)?.toInt() ?? 0,
+      type: '${json['type'] ?? 'تقييم معرفي'}',
+      assessedAt: DateTime.tryParse('${json['assessedAt'] ?? ''}')?.toLocal() ??
+          DateTime.now(),
+      durationMinutes: (json['durationMinutes'] as num?)?.toInt() ?? 0,
+      score: (json['score'] as num?)?.round() ?? 0,
+      status: '${json['status'] ?? ''}',
+      domainScores: rawScores.map((key, value) => MapEntry(
+          key, value is num ? value.round() : int.tryParse('$value') ?? 0)),
+    );
+  }
+}
+
 // ملاحظة يكتبها الطبيب في ملف المريض
 class DoctorNote {
   final String text;
@@ -207,6 +270,10 @@ class PatientUser {
   final String password;
   final String patientCode;
   int currentLevel;
+  String assessmentStatus;
+  Map<String, int> baselineScores;
+  DateTime? baselineAssessedAt;
+  String clinicianPlanNote;
   int doctorAssignedSessions;
   List<ExerciseRecord> history;
   Map<String, bool> schedule;
@@ -215,6 +282,8 @@ class PatientUser {
   List<AssignedExercise> assignedExercises;
   List<ChatMessage> chatMessages;
   List<DoctorNote> doctorNotes;
+  List<ScheduledRehabSession> appointments;
+  List<PatientAssessmentSnapshot> assessments;
 
   // بيانات الملف الشخصي
   String phone;
@@ -228,12 +297,23 @@ class PatientUser {
   String nextAppointment;
   String doctorName;
 
+  // بيانات الخطة القادمة من الخادم المشترك مع الويب.
+  int planDifficultyLevel;
+  String planDifficultyLabel;
+  String planTemplateName;
+  bool planAdaptive;
+  int planDurationWeeks;
+
   PatientUser({
     required this.fullName,
     required this.email,
     required this.password,
     required this.patientCode,
     this.currentLevel = 1,
+    this.assessmentStatus = 'not_started',
+    Map<String, int>? baselineScores,
+    this.baselineAssessedAt,
+    this.clinicianPlanNote = '',
     this.doctorAssignedSessions = 24,
     List<ExerciseRecord>? history,
     Map<String, bool>? schedule,
@@ -242,6 +322,8 @@ class PatientUser {
     List<AssignedExercise>? assignedExercises,
     List<ChatMessage>? chatMessages,
     List<DoctorNote>? doctorNotes,
+    List<ScheduledRehabSession>? appointments,
+    List<PatientAssessmentSnapshot>? assessments,
     this.phone = '',
     this.age = 0,
     this.gender = '',
@@ -252,13 +334,21 @@ class PatientUser {
     this.address = '',
     this.nextAppointment = '',
     this.doctorName = '',
+    this.planDifficultyLevel = 2,
+    this.planDifficultyLabel = 'متوسط',
+    this.planTemplateName = '',
+    this.planAdaptive = true,
+    this.planDurationWeeks = 8,
   })  : history = history ?? [],
+        baselineScores = baselineScores ?? {},
         schedule = schedule ?? {},
         assignedDomains = assignedDomains ?? [],
         aiNotifications = aiNotifications ?? [],
         assignedExercises = assignedExercises ?? [],
         chatMessages = chatMessages ?? [],
-        doctorNotes = doctorNotes ?? [];
+        doctorNotes = doctorNotes ?? [],
+        appointments = appointments ?? [],
+        assessments = assessments ?? [];
 
   Map<String, dynamic> toJson() => {
         'fullName': fullName,
@@ -266,6 +356,10 @@ class PatientUser {
         'password': password,
         'patientCode': patientCode,
         'currentLevel': currentLevel,
+        'assessmentStatus': assessmentStatus,
+        'baselineScores': baselineScores,
+        'baselineAssessedAt': baselineAssessedAt?.toIso8601String(),
+        'clinicianPlanNote': clinicianPlanNote,
         'doctorAssignedSessions': doctorAssignedSessions,
         'history': history.map((e) => e.toJson()).toList(),
         'schedule': schedule,
@@ -274,6 +368,26 @@ class PatientUser {
         'assignedExercises': assignedExercises.map((e) => e.toJson()).toList(),
         'chatMessages': chatMessages.map((e) => e.toJson()).toList(),
         'doctorNotes': doctorNotes.map((e) => e.toJson()).toList(),
+        'appointments': appointments
+            .map((e) => {
+                  'id': e.id,
+                  'type': e.type,
+                  'scheduledAt': e.scheduledAt.toIso8601String(),
+                  'durationMinutes': e.durationMinutes,
+                  'status': e.status,
+                })
+            .toList(),
+        'assessments': assessments
+            .map((e) => {
+                  'id': e.id,
+                  'type': e.type,
+                  'assessedAt': e.assessedAt.toIso8601String(),
+                  'durationMinutes': e.durationMinutes,
+                  'score': e.score,
+                  'status': e.status,
+                  'domainScores': e.domainScores,
+                })
+            .toList(),
         'phone': phone,
         'age': age,
         'gender': gender,
@@ -284,6 +398,11 @@ class PatientUser {
         'address': address,
         'nextAppointment': nextAppointment,
         'doctorName': doctorName,
+        'planDifficultyLevel': planDifficultyLevel,
+        'planDifficultyLabel': planDifficultyLabel,
+        'planTemplateName': planTemplateName,
+        'planAdaptive': planAdaptive,
+        'planDurationWeeks': planDurationWeeks,
       };
 
   factory PatientUser.fromJson(Map<String, dynamic> json) => PatientUser(
@@ -292,12 +411,20 @@ class PatientUser {
         password: json['password'] ?? '',
         patientCode: json['patientCode'] ?? '',
         currentLevel: json['currentLevel'] ?? 1,
+        assessmentStatus: json['assessmentStatus'] ?? 'not_started',
+        baselineScores: Map<String, int>.from(json['baselineScores'] ?? {}),
+        baselineAssessedAt: json['baselineAssessedAt'] == null
+            ? null
+            : DateTime.tryParse(json['baselineAssessedAt']),
+        clinicianPlanNote: json['clinicianPlanNote'] ?? '',
         doctorAssignedSessions: json['doctorAssignedSessions'] ?? 24,
         history: ((json['history'] as List?) ?? [])
             .map((e) => ExerciseRecord.fromJson(e))
             .toList(),
         schedule: Map<String, bool>.from(json['schedule'] ?? {}),
-        assignedDomains: List<String>.from(json['assignedDomains'] ?? []),
+        assignedDomains: List<String>.from(json['assignedDomains'] ?? [])
+            .where(AppState.cognitiveDomains.contains)
+            .toList(),
         aiNotifications: List<Map<String, dynamic>>.from(
           (json['aiNotifications'] as List?) ?? const [],
         ),
@@ -310,6 +437,14 @@ class PatientUser {
         doctorNotes: ((json['doctorNotes'] as List?) ?? [])
             .map((e) => DoctorNote.fromJson(e))
             .toList(),
+        appointments: ((json['appointments'] as List?) ?? [])
+            .map((e) =>
+                ScheduledRehabSession.fromJson(Map<String, dynamic>.from(e)))
+            .toList(),
+        assessments: ((json['assessments'] as List?) ?? [])
+            .map((e) => PatientAssessmentSnapshot.fromJson(
+                Map<String, dynamic>.from(e)))
+            .toList(),
         phone: json['phone'] ?? '',
         age: json['age'] ?? 0,
         gender: json['gender'] ?? '',
@@ -320,6 +455,11 @@ class PatientUser {
         address: json['address'] ?? '',
         nextAppointment: json['nextAppointment'] ?? '',
         doctorName: json['doctorName'] ?? '',
+        planDifficultyLevel: json['planDifficultyLevel'] ?? 2,
+        planDifficultyLabel: json['planDifficultyLabel'] ?? 'متوسط',
+        planTemplateName: json['planTemplateName'] ?? '',
+        planAdaptive: json['planAdaptive'] != false,
+        planDurationWeeks: json['planDurationWeeks'] ?? 8,
       );
 }
 
@@ -328,6 +468,11 @@ class AppState extends ChangeNotifier {
 
   static const String demoDoctorEmail = 'doctor@rehab.app';
   static const String demoDoctorPassword = '123456';
+  String? _pendingAssignedExerciseSlug;
+
+  void setPendingAssignedExercise(String slug) {
+    _pendingAssignedExerciseSlug = slug;
+  }
 
   static const List<String> cognitiveDomains = [
     'الذاكرة',
@@ -335,14 +480,27 @@ class AppState extends ChangeNotifier {
     'سرعة الاستجابة',
     'حل المشكلات',
     'الإدراك البصري',
-    'اللغة',
   ];
+
+  /// Domains supported by the shared backend contract. Results for other
+  /// local-only domains (such as اللغة) stay on the device and are not sent
+  /// to the API to avoid rejected 422 requests.
+  static const Set<String> syncableDomains = {
+    'memory',
+    'attention',
+    'reaction_speed',
+    'problem_solving',
+    'visual_perception',
+  };
 
   ThemeMode themeMode = ThemeMode.light;
   Locale locale = const Locale('ar');
   Map<String, PatientUser> _registeredPatients = {};
   PatientUser? activeUser;
   DoctorUser? activeDoctor;
+
+  /// الحساب الحقيقي القادم من الخادم (نفس حساب الويب).
+  AuthAccount? remoteAccount;
 
   Map<String, DoctorUser> _registeredDoctors = {
     demoDoctorEmail: DoctorUser(
@@ -359,6 +517,85 @@ class AppState extends ChangeNotifier {
   bool get isDoctorLoggedIn => activeDoctor != null;
   bool get isArabic => locale.languageCode == 'ar';
 
+  bool get isRemoteAdmin => remoteAccount?.role == 'admin';
+  bool get isRemoteDoctor => remoteAccount?.role == 'doctor';
+  bool get isRemoteStaff => isRemoteAdmin || isRemoteDoctor;
+
+  /// استعادة الجلسة المحفوظة عند فتح التطبيق.
+  Future<AuthAccount?> restoreRemoteSession() async {
+    final restored = await AuthService.instance.restore();
+    if (restored == null) return null;
+    await applyRemoteAccount(restored);
+    return restored;
+  }
+
+  /// ربط حساب الخادم بحالة التطبيق: المريض يُربط بملفه، والطبيب/المدير
+  /// ينتقل إلى بوابة الفريق العلاجي.
+  Future<void> applyRemoteAccount(
+    AuthAccount account, {
+    String password = '',
+  }) async {
+    remoteAccount = account;
+    if (account.isPatient) {
+      final code = (account.patientCode ?? '').trim().toUpperCase();
+      PatientUser? patient;
+      for (final item in _registeredPatients.values) {
+        if (item.patientCode.trim().toUpperCase() == code) {
+          patient = item;
+          break;
+        }
+      }
+      patient ??= PatientUser(
+        fullName: (account.patientName ?? '').isNotEmpty
+            ? account.patientName!
+            : (account.name.isNotEmpty ? account.name : account.email),
+        email: account.email,
+        password: password,
+        patientCode: code,
+        history: [],
+        schedule: {
+          'الأحد': true,
+          'الإثنين': true,
+          'الثلاثاء': false,
+          'الأربعاء': true,
+          'الخميس': false,
+          'الجمعة': false,
+          'السبت': false,
+        },
+        assignedDomains: [],
+        assessmentStatus: 'not_started',
+        doctorName: '',
+      );
+      if ((account.patientName ?? '').isNotEmpty) {
+        patient.fullName = account.patientName!;
+      } else if (account.name.isNotEmpty) {
+        patient.fullName = account.name;
+      }
+      final emailKey = account.email.trim().toLowerCase();
+      _registeredPatients.removeWhere(
+        (key, value) =>
+            key != emailKey &&
+            value.patientCode.trim().toUpperCase() == code,
+      );
+      _registeredPatients[emailKey] = patient;
+      activeUser = patient;
+      activeDoctor = null;
+      await _saveData();
+      await refreshPatientPortalData();
+    } else {
+      activeUser = null;
+      activeDoctor = DoctorUser(
+        fullName: account.name.isNotEmpty ? account.name : account.email,
+        email: account.email,
+        password: '',
+        specialty: account.isAdmin ? 'مدير المنصة' : 'أخصائي التأهيل المعرفي',
+        hospital: 'منصة التأهيل المعرفي',
+        phone: '',
+      );
+    }
+    notifyListeners();
+  }
+
   AppState() {
     _loadData();
   }
@@ -370,8 +607,8 @@ class AppState extends ChangeNotifier {
 
   Future<void> _loadData() async {
     try {
-      final data = await LocalStore.read('patients_data_final_v10.json');
-      if (data != null && data.isNotEmpty) {
+      final data = await platform_storage.read('patients_data_final_v10.json');
+      if (data != null) {
         final decoded = json.decode(data) as Map<String, dynamic>;
         _registeredPatients = decoded.map(
           (key, value) => MapEntry(key, PatientUser.fromJson(value)),
@@ -387,12 +624,13 @@ class AppState extends ChangeNotifier {
     }
 
     try {
-      final data = await LocalStore.read('doctors_data_v1.json');
-      if (data != null && data.isNotEmpty) {
+      final data = await platform_storage.read('doctors_data_v1.json');
+      if (data != null) {
         final decoded = json.decode(data) as Map<String, dynamic>;
         _registeredDoctors.addAll(
-          decoded
-              .map((key, value) => MapEntry(key, DoctorUser.fromJson(value))),
+          decoded.map(
+            (key, value) => MapEntry(key, DoctorUser.fromJson(value)),
+          ),
         );
       }
     } catch (e) {
@@ -407,7 +645,7 @@ class AppState extends ChangeNotifier {
       final data = json.encode(
         _registeredPatients.map((key, value) => MapEntry(key, value.toJson())),
       );
-      await LocalStore.write('patients_data_final_v10.json', data);
+      await platform_storage.write('patients_data_final_v10.json', data);
     } catch (e) {
       debugPrint('Error saving: $e');
     }
@@ -418,7 +656,7 @@ class AppState extends ChangeNotifier {
       final data = json.encode(
         _registeredDoctors.map((key, value) => MapEntry(key, value.toJson())),
       );
-      await LocalStore.write('doctors_data_v1.json', data);
+      await platform_storage.write('doctors_data_v1.json', data);
     } catch (e) {
       debugPrint('Error saving doctors: $e');
     }
@@ -428,14 +666,20 @@ class AppState extends ChangeNotifier {
     required String name,
     required String email,
     required String password,
+    required String patientCode,
   }) {
     final key = email.trim().toLowerCase();
-    if (_registeredPatients.containsKey(key)) return false;
+    final normalizedCode = patientCode.trim().toUpperCase();
+    if (_registeredPatients.containsKey(key) ||
+        _registeredPatients.values
+            .any((patient) => patient.patientCode == normalizedCode)) {
+      return false;
+    }
     final newUser = PatientUser(
       fullName: name.trim(),
       email: key,
       password: password,
-      patientCode: 'P-${1000 + _registeredPatients.length + 1}',
+      patientCode: normalizedCode,
       history: [],
       schedule: {
         'الأحد': true,
@@ -446,8 +690,9 @@ class AppState extends ChangeNotifier {
         'الجمعة': false,
         'السبت': false,
       },
-      assignedDomains: List<String>.from(cognitiveDomains),
-      doctorName: activeDoctor?.fullName ?? 'د. سارة العلي',
+      assignedDomains: [],
+      assessmentStatus: 'not_started',
+      doctorName: '',
     );
     _registeredPatients[key] = newUser;
     activeDoctor = null;
@@ -469,6 +714,239 @@ class AppState extends ChangeNotifier {
     return false;
   }
 
+  /// Syncs the linked patient record, clinician assessment and active plan.
+  /// The local profile remains usable if the development API is unavailable.
+  Future<bool> refreshPatientPortalData() async {
+    final patient = activeUser;
+    if (patient == null || patient.patientCode.isEmpty) return false;
+    try {
+      final home = await PatientApi.instance.getHome(patient.patientCode);
+      final remote = Map<String, dynamic>.from(home['patient'] as Map);
+      patient.fullName = (remote['name'] as String?) ?? patient.fullName;
+      patient.age = (remote['age'] as num?)?.toInt() ?? 0;
+      patient.phone = (remote['phone'] as String?) ?? patient.phone;
+      patient.gender = (remote['gender'] as String?) ?? patient.gender;
+      patient.strokeDate =
+          (remote['strokeDate'] as String?) ?? patient.strokeDate;
+      patient.affectedSide =
+          (remote['affectedSide'] as String?) ?? patient.affectedSide;
+      patient.emergencyContact =
+          (remote['emergencyContact'] as String?) ?? patient.emergencyContact;
+      patient.address = (remote['address'] as String?) ?? patient.address;
+      patient.diagnosis = (remote['diagnosis'] as String?) ??
+          (remote['condition'] as String?) ??
+          patient.diagnosis;
+      patient.doctorName = (remote['doctorName'] as String?)?.isNotEmpty == true
+          ? remote['doctorName'] as String
+          : patient.doctorName;
+      patient.assessments = ((home['assessments'] as List?) ?? const [])
+          .map((value) => PatientAssessmentSnapshot.fromJson(
+              Map<String, dynamic>.from(value as Map)))
+          .toList();
+      patient.currentLevel =
+          _trainingLevel(remote['currentLevel'] ?? remote['level']);
+      patient.assessmentStatus = _assessmentState(remote['assessmentStatus']);
+      patient.clinicianPlanNote = (remote['planNote'] as String?) ?? '';
+
+      final rawScores = Map<String, dynamic>.from(
+        (remote['baselineScores'] as Map?) ?? const {},
+      );
+      patient.baselineScores = rawScores.map((key, value) => MapEntry(
+            _domainLabel(key),
+            value is num ? value.round() : int.tryParse('$value') ?? 0,
+          ));
+
+      final remoteResults = (home['results'] as List?) ?? const [];
+      for (final raw in remoteResults) {
+        final result = Map<String, dynamic>.from(raw as Map);
+        final slug = '${result['exerciseSlug'] ?? ''}';
+        final domain = _domainLabel('${result['domain'] ?? ''}');
+        final score = (result['score'] as num?)?.round() ?? 0;
+        final completedAt =
+            DateTime.tryParse('${result['completedAt'] ?? ''}')?.toLocal();
+        if (slug.isEmpty || completedAt == null) continue;
+        final alreadyStored = patient.history.any((item) =>
+            item.domain == domain &&
+            item.score == score &&
+            item.completedAt.difference(completedAt).inSeconds.abs() <= 2);
+        if (!alreadyStored) {
+          patient.history.add(ExerciseRecord(
+            exerciseId: slug,
+            domain: domain,
+            level: (result['level'] as num?)?.toInt() ?? patient.currentLevel,
+            score: score,
+            durationSeconds:
+                (result['durationSeconds'] as num?)?.toDouble() ?? 0,
+            completedAt: completedAt,
+          ));
+        }
+      }
+
+      final rawDomains = (remote['assignedDomains'] as List?) ?? const [];
+      patient.assignedDomains = rawDomains
+          .map((value) => _domainLabel('$value'))
+          .where(cognitiveDomains.contains)
+          .toSet()
+          .toList();
+
+      final plan = home['plan'] as Map?;
+      final planData =
+          plan == null ? const <String, dynamic>{} : Map<String, dynamic>.from(plan);
+      patient.planDifficultyLevel =
+          (planData['difficultyLevel'] as num?)?.toInt() ?? patient.currentLevel;
+      patient.planDifficultyLabel = '${planData['difficultyLabel'] ?? ''}';
+      if (patient.planDifficultyLabel.isEmpty) {
+        patient.planDifficultyLabel = const {
+              1: 'مبتدئ',
+              2: 'متوسط',
+              3: 'متقدم',
+            }[patient.planDifficultyLevel] ??
+            'متوسط';
+      }
+      patient.planTemplateName = '${planData['templateName'] ?? ''}';
+      patient.planAdaptive = planData['adaptive'] != false;
+      patient.planDurationWeeks =
+          (planData['durationWeeks'] as num?)?.toInt() ?? 8;
+      if (plan != null) {
+        patient.currentLevel = patient.planDifficultyLevel;
+      }
+      patient.appointments = ((home['sessions'] as List?) ?? const [])
+          .map((value) => ScheduledRehabSession.fromJson(
+              Map<String, dynamic>.from(value as Map)))
+          .toList();
+      final upcomingAppointments = patient.appointments
+          .where((item) =>
+              item.status == 'مجدولة' &&
+              item.scheduledAt.isAfter(DateTime.now()))
+          .toList();
+      upcomingAppointments
+          .sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
+      final nextAppointment =
+          upcomingAppointments.isEmpty ? null : upcomingAppointments.first;
+      patient.nextAppointment =
+          nextAppointment?.scheduledAt.toIso8601String() ?? '';
+      final rawExercises = (plan?['exercises'] as List?) ?? const [];
+      final oldById = {
+        for (final item in patient.assignedExercises) item.id: item
+      };
+      patient.assignedExercises = rawExercises.map((value) {
+        final item = Map<String, dynamic>.from(value as Map);
+        final id = '${item['slug'] ?? item['id']}';
+        final old = oldById[id];
+        return AssignedExercise(
+          id: id,
+          title: '${item['title'] ?? ''}',
+          domain: _domainLabel('${item['domain'] ?? ''}'),
+          instructions: '${item['description'] ?? ''}',
+          targetRepetitions: old?.targetRepetitions ?? 1,
+          completedRepetitions: old?.completedRepetitions ?? 0,
+          assignedAt: old?.assignedAt ?? DateTime.now(),
+          dueDate: old?.dueDate,
+          doctorName: patient.doctorName,
+        );
+      }).toList();
+      final resultCounts = <String, int>{};
+      for (final raw in (home['results'] as List?) ?? const []) {
+        final result = Map<String, dynamic>.from(raw as Map);
+        final slug = '${result['exerciseSlug'] ?? ''}';
+        if (slug.isNotEmpty) resultCounts[slug] = (resultCounts[slug] ?? 0) + 1;
+      }
+      for (final exercise in patient.assignedExercises) {
+        exercise.completedRepetitions = resultCounts[exercise.id] ?? 0;
+      }
+      final sessionsPerWeek = plan?['sessionsPerWeek'];
+      if (sessionsPerWeek is num) {
+        patient.doctorAssignedSessions = sessionsPerWeek.toInt();
+      }
+      await _saveData();
+      notifyListeners();
+      return true;
+    } catch (error) {
+      debugPrint('Patient portal sync failed: $error');
+      return false;
+    }
+  }
+
+  int _trainingLevel(dynamic value) {
+    if (value is num) return value.round().clamp(1, 3).toInt();
+    switch ('$value'.trim()) {
+      case 'مبتدئ':
+      case 'beginner':
+      case '1':
+        return 1;
+      case 'متقدم':
+      case 'advanced':
+      case '3':
+        return 3;
+      case 'متوسط':
+      case 'intermediate':
+      case '2':
+      default:
+        return 2;
+    }
+  }
+
+  String _assessmentState(dynamic value) {
+    switch ('$value') {
+      case 'pending_review':
+      case 'بانتظار المراجعة':
+        return 'pending_review';
+      case 'reviewed':
+        return 'reviewed';
+      case 'not_started':
+      default:
+        return 'not_started';
+    }
+  }
+
+  String _domainLabel(String value) =>
+      const {
+        'memory': 'الذاكرة',
+        'attention': 'الانتباه',
+        'reaction_speed': 'سرعة الاستجابة',
+        'problem_solving': 'حل المشكلات',
+        'visual_perception': 'الإدراك البصري',
+      }[value] ??
+      value;
+
+  void saveInitialAssessment(Map<String, int> scores) {
+    final patient = activeUser;
+    if (patient == null) return;
+    patient.baselineScores = Map<String, int>.from(scores);
+    patient.baselineAssessedAt = DateTime.now();
+    patient.assessmentStatus = 'pending_review';
+    _saveData();
+    final apiScores =
+        scores.map((key, value) => MapEntry(_domainId(key), value));
+    PatientApi.instance
+        .submitAssessment(patientCode: patient.patientCode, scores: apiScores)
+        .then((_) {
+      patient.assessmentStatus = 'pending_review';
+      notifyListeners();
+    }).catchError((error) {
+      _addAIInsight(
+          'تعذر إرسال التقييم الآن. ستبقى النتيجة محفوظة على هذا الجهاز.',
+          true);
+      notifyListeners();
+    });
+    notifyListeners();
+  }
+
+  void approveInitialAssessment({
+    required PatientUser patient,
+    required int level,
+    required List<String> domains,
+    required String planNote,
+  }) {
+    patient.currentLevel = level < 1 ? 1 : (level > 3 ? 3 : level);
+    patient.assignedDomains = List<String>.from(domains.toSet());
+    patient.clinicianPlanNote = planNote.trim();
+    patient.assessmentStatus = 'reviewed';
+    patient.doctorName = activeDoctor?.fullName ?? patient.doctorName;
+    _saveData();
+    notifyListeners();
+  }
+
   bool loginDoctor(String email, String password) {
     final key = email.trim().toLowerCase();
     final doctor = _registeredDoctors[key];
@@ -481,14 +959,20 @@ class AppState extends ChangeNotifier {
     return false;
   }
 
-  void logout() {
+  Future<void> logout() async {
     activeUser = null;
+    activeDoctor = null;
+    remoteAccount = null;
     notifyListeners();
+    await AuthService.instance.logout();
   }
 
-  void logoutDoctor() {
+  Future<void> logoutDoctor() async {
     activeDoctor = null;
+    activeUser = null;
+    remoteAccount = null;
     notifyListeners();
+    await AuthService.instance.logout();
   }
 
   void updateDoctorProfile({
@@ -537,27 +1021,87 @@ class AppState extends ChangeNotifier {
     );
     _runAIAdaptationEngine(domain);
     _saveData();
+    final pendingSlug = _pendingAssignedExerciseSlug;
+    AssignedExercise? assigned;
+    for (final item in activeUser!.assignedExercises) {
+      if (item.id == pendingSlug && item.domain == domain) {
+        assigned = item;
+        break;
+      }
+    }
+    if (assigned != null && !assigned.isCompleted)
+      assigned.completedRepetitions++;
+    final slug = assigned?.id ?? _exerciseSlug(exerciseId, domain);
+    final domainId = _domainId(domain);
+    _pendingAssignedExerciseSlug = null;
+    if (syncableDomains.contains(domainId)) {
+      PatientApi.instance
+          .submitExerciseResult(
+        patientCode: activeUser!.patientCode,
+        exerciseSlug: slug,
+        domain: domainId,
+        level: level,
+        score: score,
+        durationSeconds: durationSeconds,
+      )
+          .catchError((error) {
+        _addAIInsight('تعذر مزامنة نتيجة التمرين الآن؛ حُفظت محلياً.', true);
+        notifyListeners();
+        return <String, dynamic>{};
+      });
+    }
     notifyListeners();
   }
 
+  String _domainId(String domain) =>
+      const {
+        'الذاكرة': 'memory',
+        'الانتباه': 'attention',
+        'سرعة الاستجابة': 'reaction_speed',
+        'حل المشكلات': 'problem_solving',
+        'الإدراك البصري': 'visual_perception',
+      }[domain] ??
+      domain;
+
+  String _exerciseSlug(String exerciseId, String domain) {
+    if (exerciseId.startsWith('memory')) return 'memory_sequence';
+    if (exerciseId.startsWith('attention')) return 'attention_target';
+    if (exerciseId.startsWith('reaction')) return 'reaction_tap';
+    if (exerciseId.startsWith('problem')) return 'problem_order';
+    if (exerciseId.startsWith('visual')) return 'visual_match';
+    return const {
+          'الذاكرة': 'memory_sequence',
+          'الانتباه': 'attention_target',
+          'سرعة الاستجابة': 'reaction_tap',
+          'حل المشكلات': 'problem_order',
+          'الإدراك البصري': 'visual_match',
+        }[domain] ??
+        'memory_sequence';
+  }
+
   void _runAIAdaptationEngine(String domain) {
-    final history =
-        activeUser!.history.where((r) => r.domain == domain).toList();
+    final history = activeUser!.history
+        .where(
+          (r) => r.domain == domain && !r.exerciseId.startsWith('init_eval_'),
+        )
+        .toList();
     if (history.length < 2) return;
     final last = history.last;
     final prev = history[history.length - 2];
-    if (last.score >= 85 && prev.score >= 80 && activeUser!.currentLevel < 3) {
-      activeUser!.currentLevel++;
+    if (last.score >= 85 && prev.score >= 80) {
       _addAIInsight(
-        tr('تطور: تم رفع مستواك في $domain.', 'Level Up in $domain.'),
+        tr(
+          'أداء جيد في $domain؛ يمكن للطبيب مراجعة مستوى التمرين.',
+          'Strong performance in $domain; the therapist can review exercise difficulty.',
+        ),
         false,
       );
-    } else if (last.score < 50 &&
-        prev.score < 50 &&
-        activeUser!.currentLevel > 1) {
-      activeUser!.currentLevel--;
+    } else if (last.score < 50 && prev.score < 50) {
       _addAIInsight(
-        tr('تعديل: تم تقليل الصعوبة لتناسبك.', 'Difficulty reduced.'),
+        tr(
+          'قد يحتاج تمرين $domain إلى مراجعة من الطبيب.',
+          'The therapist may need to review the $domain exercise.',
+        ),
         false,
       );
     }
@@ -585,20 +1129,32 @@ class AppState extends ChangeNotifier {
       _registeredPatients[email.trim().toLowerCase()];
 
   int patientAverage(PatientUser patient) {
-    if (patient.history.isEmpty) return 0;
-    final total = patient.history.fold<int>(0, (acc, e) => acc + e.score);
-    return (total / patient.history.length).round();
-  }
-
-  int patientDomainScore(PatientUser patient, String domain) {
-    final records = patient.history.where((r) => r.domain == domain).toList();
+    final records = patient.history
+        .where((record) => !record.exerciseId.startsWith('init_eval_'))
+        .toList();
     if (records.isEmpty) return 0;
     final total = records.fold<int>(0, (acc, e) => acc + e.score);
     return (total / records.length).round();
   }
 
-  int patientCompletedSessions(PatientUser patient) =>
-      (patient.history.length / 6).floor();
+  int patientDomainScore(PatientUser patient, String domain) {
+    final records = patient.history
+        .where(
+          (r) => r.domain == domain && !r.exerciseId.startsWith('init_eval_'),
+        )
+        .toList();
+    if (records.isEmpty) return 0;
+    final total = records.fold<int>(0, (acc, e) => acc + e.score);
+    return (total / records.length).round();
+  }
+
+  int patientCompletedSessions(PatientUser patient) => (patient.history
+              .where(
+                (record) => !record.exerciseId.startsWith('init_eval_'),
+              )
+              .length /
+          6)
+      .floor();
 
   DateTime? patientLastActivity(PatientUser patient) {
     if (patient.history.isEmpty) return null;
@@ -614,7 +1170,8 @@ class AppState extends ChangeNotifier {
       final diff = now.difference(record.completedAt).inDays;
       if (diff >= 0 && diff < 7) {
         activeDays.add(
-            '${record.completedAt.year}-${record.completedAt.month}-${record.completedAt.day}');
+          '${record.completedAt.year}-${record.completedAt.month}-${record.completedAt.day}',
+        );
       }
     }
     final scheduledDays = patient.schedule.values.where((v) => v).length;
@@ -779,7 +1336,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  void updatePatientProfile({
+  Future<bool> updatePatientProfile({
     required String fullName,
     required String phone,
     required int age,
@@ -789,9 +1346,9 @@ class AppState extends ChangeNotifier {
     required String affectedSide,
     required String emergencyContact,
     required String address,
-  }) {
+  }) async {
     final patient = activeUser;
-    if (patient == null) return;
+    if (patient == null) return false;
     patient.fullName = fullName.trim();
     patient.phone = phone.trim();
     patient.age = age;
@@ -803,6 +1360,26 @@ class AppState extends ChangeNotifier {
     patient.address = address.trim();
     _saveData();
     notifyListeners();
+    try {
+      await PatientApi.instance.updatePatientProfile(
+        patientCode: patient.patientCode,
+        profile: {
+          'fullName': patient.fullName,
+          'phone': patient.phone,
+          'age': patient.age > 0 ? patient.age : null,
+          'gender': patient.gender,
+          'strokeDate': patient.strokeDate,
+          'diagnosis': patient.diagnosis,
+          'affectedSide': patient.affectedSide,
+          'emergencyContact': patient.emergencyContact,
+          'address': patient.address,
+        },
+      );
+      return true;
+    } catch (error) {
+      debugPrint('Patient profile sync failed: $error');
+      return false;
+    }
   }
 
   List<AssignedExercise> get assignedExercises =>
@@ -812,14 +1389,18 @@ class AppState extends ChangeNotifier {
 
   List<String> getAIRecommendations() {
     if (activeUser == null) return [];
-    Map<String, int> s = {
-      'الذاكرة': memoryScore,
-      'الانتباه': attentionScore,
-      'سرعة الاستجابة': reactionScore,
-      'حل المشكلات': problemSolvingScore,
-      'الإدراك البصري': visualScore,
-      'اللغة': languageScore,
+    final practicedDomains = activeUser!.history
+        .where(
+          (record) =>
+              !record.exerciseId.startsWith('init_eval_') &&
+              activeUser!.assignedDomains.contains(record.domain),
+        )
+        .map((record) => record.domain)
+        .toSet();
+    final s = <String, int>{
+      for (final domain in practicedDomains) domain: getDomainScore(domain),
     };
+    if (s.isEmpty) return [];
     var sorted = s.entries.toList()..sort((a, b) => a.value.compareTo(b.value));
     return sorted.take(2).map((e) => e.key).toList();
   }
@@ -836,22 +1417,34 @@ class AppState extends ChangeNotifier {
   List<ExerciseRecord> get todayRecords {
     final now = DateTime.now();
     return activeUser?.history
-            .where((r) =>
-                r.completedAt.year == now.year &&
-                r.completedAt.month == now.month &&
-                r.completedAt.day == now.day)
+            .where(
+              (r) =>
+                  r.completedAt.year == now.year &&
+                  r.completedAt.month == now.month &&
+                  r.completedAt.day == now.day &&
+                  !r.exerciseId.startsWith('init_eval_'),
+            )
             .toList() ??
         [];
   }
 
-  int get completedExercisesCount => activeUser?.history.length ?? 0;
+  int get completedExercisesCount =>
+      activeUser?.history
+          .where((record) => !record.exerciseId.startsWith('init_eval_'))
+          .length ??
+      0;
   int get completedSessionsCount => (completedExercisesCount / 6).floor();
 
   int getDomainScore(String d) {
-    final r = activeUser?.history.where((x) => x.domain == d).toList() ?? [];
-    return r.isEmpty
-        ? 0
-        : (r.fold(0, (acc, val) => acc + val.score) / r.length).round();
+    final r = activeUser?.history
+            .where(
+              (x) => x.domain == d && !x.exerciseId.startsWith('init_eval_'),
+            )
+            .toList() ??
+        [];
+    if (r.isNotEmpty)
+      return (r.fold(0, (acc, val) => acc + val.score) / r.length).round();
+    return activeUser?.baselineScores[d] ?? 0;
   }
 
   int get memoryScore => getDomainScore('الذاكرة');
@@ -861,11 +1454,21 @@ class AppState extends ChangeNotifier {
   int get visualScore => getDomainScore('الإدراك البصري');
   int get languageScore => getDomainScore('اللغة');
 
-  int get totalPercentage => completedExercisesCount == 0
-      ? 0
-      : (activeUser!.history.fold(0, (acc, val) => acc + val.score) /
-              completedExercisesCount)
+  int get totalPercentage {
+    final attempts = activeUser?.history
+            .where((record) => !record.exerciseId.startsWith('init_eval_'))
+            .toList() ??
+        [];
+    if (attempts.isNotEmpty) {
+      return (attempts.fold(0, (acc, val) => acc + val.score) / attempts.length)
           .round();
+    }
+    final baseline = activeUser?.baselineScores.values.toList() ?? [];
+    if (baseline.isEmpty) return 0;
+    return (baseline.fold<int>(0, (acc, value) => acc + value) /
+            baseline.length)
+        .round();
+  }
 
   double get totalTimeSpentMinutes => completedExercisesCount == 0
       ? 0.0
@@ -887,6 +1490,16 @@ class AppState extends ChangeNotifier {
       password: '123456',
       patientCode: 'P-1001',
       currentLevel: 2,
+      assessmentStatus: 'reviewed',
+      baselineScores: {
+        'الذاكرة': 72,
+        'الانتباه': 84,
+        'سرعة الاستجابة': 65,
+        'حل المشكلات': 70,
+        'الإدراك البصري': 88,
+      },
+      baselineAssessedAt: now.subtract(const Duration(days: 30)),
+      clinicianPlanNote: 'خطة تجريبية للعرض.',
       phone: '0599123456',
       age: 58,
       gender: 'ذكر',
@@ -1021,6 +1634,15 @@ class AppState extends ChangeNotifier {
       password: '123456',
       patientCode: 'P-1002',
       currentLevel: 1,
+      assessmentStatus: 'reviewed',
+      baselineScores: {
+        'الذاكرة': 58,
+        'الانتباه': 62,
+        'سرعة الاستجابة': 55,
+        'حل المشكلات': 67,
+        'الإدراك البصري': 71,
+      },
+      baselineAssessedAt: now.subtract(const Duration(days: 21)),
       phone: '0599555666',
       age: 49,
       gender: 'أنثى',
@@ -1084,9 +1706,6 @@ class AppState extends ChangeNotifier {
       ],
     );
 
-    return {
-      first.email: first,
-      second.email: second,
-    };
+    return {first.email: first, second.email: second};
   }
 }

@@ -1,475 +1,503 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart' as intl;
+
 import '../../services/app_state.dart';
-import '../chat/chat_page.dart';
 import '../profile/progress_page.dart';
 import '../profile/weekly_plan_page.dart';
 import '../profile/profile_page.dart';
 import '../profile/notifications_page.dart';
 import '../profile/doctor_plan_page.dart';
-import '../exercises/exercises_library_page.dart';
 import '../exercises/todays_session_page.dart';
-import '../exercises/today_session_overview_page.dart';
-import '../exercises/exercise_instructions_page.dart';
-import 'emergency_quiz_page.dart';
+
+const _navy = Color(0xFF123B66);
+const _teal = Color(0xFF119A9B);
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
-
   @override
   State<HomePage> createState() => _HomePageState();
 }
 
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
-
   @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: AppState.instance,
-      builder: (context, _) {
-        final state = AppState.instance;
-
-        final List<Widget> pages = [
-          _buildHomeBody(context, state),
-          const ProgressPage(),
-          const WeeklyPlanPage(),
-          const ProfilePage(),
-        ];
-
-        return Scaffold(
-          body: pages[_currentIndex],
-          bottomNavigationBar: BottomNavigationBar(
-            currentIndex: _currentIndex,
-            type: BottomNavigationBarType.fixed,
-            selectedItemColor: const Color(0xFF159A9C),
-            unselectedItemColor: Colors.grey,
-            selectedFontSize: 16,
-            unselectedFontSize: 14,
-            onTap: (index) {
-              setState(() => _currentIndex = index);
-            },
-            items: [
-              BottomNavigationBarItem(
-                icon: const Icon(Icons.home, size: 30),
-                label: state.tr('الرئيسية', 'Home'),
-              ),
-              BottomNavigationBarItem(
-                icon: const Icon(Icons.bar_chart, size: 30),
-                label: state.tr('التقدم', 'Progress'),
-              ),
-              BottomNavigationBarItem(
-                icon: const Icon(Icons.calendar_today, size: 30),
-                label: state.tr('الجدول', 'Schedule'),
-              ),
-              BottomNavigationBarItem(
-                icon: const Icon(Icons.person, size: 30),
-                label: state.tr('حسابي', 'Profile'),
-              ),
-            ],
-          ),
-        );
-      },
-    );
+  void initState() {
+    super.initState();
+    AppState.instance.refreshPatientPortalData();
   }
 
-  Widget _buildHomeBody(BuildContext context, AppState state) {
-    final aiRecs = state.getAIRecommendations();
-    final assignedExercises = state.assignedExercises;
-    final completedAssigned =
-        assignedExercises.where((exercise) => exercise.isCompleted).length;
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: AppState.instance,
+        builder: (context, _) {
+          final state = AppState.instance;
+          final pages = [
+            _HomeDashboard(
+                onSchedule: () => _select(2), onProfile: () => _select(3)),
+            const ProgressPage(),
+            const WeeklyPlanPage(),
+            const ProfilePage(),
+          ];
+          return Scaffold(
+            body: IndexedStack(index: _currentIndex, children: pages),
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: _currentIndex,
+              onDestinationSelected: _select,
+              destinations: [
+                NavigationDestination(
+                    icon: const Icon(Icons.grid_view_rounded),
+                    label: state.tr('الرئيسية', 'Home')),
+                NavigationDestination(
+                    icon: const Icon(Icons.insights_rounded),
+                    label: state.tr('تقدمي', 'Progress')),
+                NavigationDestination(
+                    icon: const Icon(Icons.calendar_month_rounded),
+                    label: state.tr('المواعيد', 'Schedule')),
+                NavigationDestination(
+                    icon: const Icon(Icons.person_rounded),
+                    label: state.tr('حسابي', 'Profile')),
+              ],
+            ),
+          );
+        },
+      );
 
-    return SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(20),
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '${state.tr("مرحباً،", "Hello,")} ${state.patientName}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF123B66)),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      state.tr('جاهز لجلسة التأهيل اليوم؟',
-                          'Ready for rehab today?'),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                          fontSize: 18, color: Color(0xFF526577)),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Row(
+  void _select(int index) {
+    setState(() => _currentIndex = index);
+    if (index == 2) AppState.instance.refreshPatientPortalData();
+  }
+}
+
+class _HomeDashboard extends StatelessWidget {
+  final VoidCallback onSchedule;
+  final VoidCallback onProfile;
+  const _HomeDashboard({required this.onSchedule, required this.onProfile});
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: AppState.instance,
+        builder: (context, _) {
+          final state = AppState.instance;
+          final patient = state.activeUser;
+          final exercises = state.assignedExercises;
+          final upcoming = patient?.appointments
+                  .where((a) =>
+                      a.status == 'مجدولة' &&
+                      a.scheduledAt.isAfter(DateTime.now()))
+                  .toList() ??
+              [];
+          upcoming.sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
+          final next = upcoming.isEmpty ? null : upcoming.first;
+          return SafeArea(
+            child: RefreshIndicator(
+              onRefresh: () async {
+                await state.refreshPatientPortalData();
+              },
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 26),
                 children: [
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      IconButton(
-                        iconSize: 32,
-                        icon: const Icon(Icons.notifications_none,
-                            color: Color(0xFF123B66)),
+                  Row(children: [
+                    Expanded(
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                          Text(
+                              state.tr(
+                                  'مسارك التأهيلي', 'Your recovery journey'),
+                              style: const TextStyle(
+                                  color: _teal,
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 3),
+                          Text(
+                              '${state.tr('أهلاً،', 'Hello,')} ${state.patientName}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  color: _navy,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800)),
+                        ])),
+                    IconButton.filledTonal(
                         onPressed: () => Navigator.push(
                             context,
                             MaterialPageRoute(
                                 builder: (_) => const NotificationsPage())),
-                      ),
-                      if (state.aiNotifications.isNotEmpty)
-                        Positioned(
-                          right: 8,
-                          top: 8,
-                          child: Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: const BoxDecoration(
-                                color: Colors.red, shape: BoxShape.circle),
-                            child: Text(
-                              '${state.aiNotifications.length}',
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      IconButton(
-                        iconSize: 30,
-                        icon: const Icon(Icons.chat_bubble_outline,
-                            color: Color(0xFF123B66)),
-                        tooltip:
-                            state.tr('المحادثة مع الطبيب', 'Chat with doctor'),
-                        onPressed: () {
-                          final patient = state.activeUser;
-                          if (patient == null) return;
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ChatPage(
-                                patientEmail: patient.email,
-                                asDoctor: false,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                      if (state.patientUnreadCount > 0)
-                        Positioned(
-                          right: 4,
-                          top: 6,
-                          child: Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: const BoxDecoration(
-                                color: Colors.red, shape: BoxShape.circle),
-                            child: Text(
-                              '${state.patientUnreadCount}',
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(width: 4),
-                  GestureDetector(
-                    onTap: () => setState(() => _currentIndex = 3),
-                    child: const CircleAvatar(
-                      radius: 30,
-                      backgroundColor: Color(0xFF159A9C),
-                      child: Icon(Icons.person, color: Colors.white, size: 35),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-
-          // زر الطوارئ
-          ElevatedButton(
-            onPressed: () {
-              Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const EmergencyQuizPage()));
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 20),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(18)),
-              elevation: 8,
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.warning_amber_rounded, size: 34),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Text(
-                    state.tr('حالة طوارئ؟ إضغط هنا', 'Emergency? Click here'),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 25),
-
-          // اختصارات سريعة
-          Row(
-            children: [
-              Expanded(
-                child: _quickAction(
-                  context: context,
-                  icon: Icons.menu_book_rounded,
-                  title: state.tr('مكتبة التمارين', 'Exercises Library'),
-                  color: const Color(0xFF159A9C),
-                  onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const ExercisesLibraryPage())),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: _quickAction(
-                  context: context,
-                  icon: Icons.assignment_turned_in_rounded,
-                  title: state.tr('التقييم المعرفي', 'Cognitive Assessment'),
-                  color: const Color(0xFF123B66),
-                  onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const TodaysSessionPage())),
-                ),
-              ),
-            ],
-          ),
-
-          const SizedBox(height: 25),
-
-          // خطة الطبيب والتمارين المعينة
-          if (assignedExercises.isNotEmpty) ...[
-            InkWell(
-              borderRadius: BorderRadius.circular(18),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const DoctorPlanPage()),
-              ),
-              child: Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF159A9C), Color(0xFF123B66)],
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                  ),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      radius: 26,
-                      backgroundColor: Colors.white24,
-                      child: Icon(Icons.medical_services,
-                          color: Colors.white, size: 27),
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            state.tr('تمارين من طبيبك',
-                                'Exercises from your doctor'),
-                            style: const TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            state.tr(
-                              'أكملت $completedAssigned من ${assignedExercises.length} تمرين',
-                              'Completed $completedAssigned of ${assignedExercises.length}',
-                            ),
-                            style: const TextStyle(
-                                fontSize: 14, color: Colors.white70),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(Icons.arrow_forward_ios,
-                        color: Colors.white, size: 20),
+                        icon: const Icon(Icons.notifications_none_rounded)),
+                    const SizedBox(width: 8),
+                    InkWell(
+                        onTap: onProfile,
+                        borderRadius: BorderRadius.circular(30),
+                        child: const CircleAvatar(
+                            radius: 23,
+                            backgroundColor: _navy,
+                            child: Icon(Icons.person_rounded,
+                                color: Colors.white))),
+                  ]),
+                  const SizedBox(height: 20),
+                  _welcomeCard(state),
+                  const SizedBox(height: 15),
+                  _sectionHeader(state.tr('موعدك القادم', 'Next appointment'),
+                      state.tr('عرض الجدول', 'View schedule'), onSchedule),
+                  const SizedBox(height: 10),
+                  if (next == null)
+                    _emptyAppointment(context, state, onSchedule)
+                  else
+                    _appointmentCard(context, state, next),
+                  const SizedBox(height: 22),
+                  _sectionHeader(
+                      state.tr('خطة التمارين', 'Your exercise plan'),
+                      state.tr('عرض الخطة', 'Open plan'),
+                      () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const DoctorPlanPage()))),
+                  const SizedBox(height: 10),
+                  if (exercises.isEmpty)
+                    _emptyExercises(context, state)
+                  else ...[
+                    _exerciseProgress(
+                        context,
+                        state,
+                        exercises.where((e) => e.isCompleted).length,
+                        exercises.length),
+                    const SizedBox(height: 10),
+                    ...exercises
+                        .take(3)
+                        .map((item) => _exerciseTile(context, state, item)),
+                    if (exercises.length > 3)
+                      TextButton(
+                          onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => const DoctorPlanPage())),
+                          child: Text(state.tr(
+                              'عرض كل التمارين (${exercises.length})',
+                              'View all ${exercises.length} exercises'))),
                   ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 25),
-          ],
-
-          // قسم توصيات الذكاء الاصطناعي (AI Plan)
-          if (aiRecs.isNotEmpty) ...[
-            Text(
-              state.tr('خطة AI المقترحة لك اليوم:', 'AI Suggested Plan:'),
-              style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF123B66)),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF0FDFA),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                    color: const Color(0xFF159A9C).withOpacity(0.3), width: 2),
-              ),
-              child: Column(
-                children: [
-                  ...aiRecs.map((domain) => _aiRecTile(context, state, domain)),
-                  const Divider(height: 30),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 55,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        Navigator.push(
+                  const SizedBox(height: 22),
+                  _sectionHeader(
+                      state.tr('خطوات سريعة', 'Quick actions'), '', () {}),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Expanded(
+                        child: _quickAction(
                             context,
-                            MaterialPageRoute(
-                                builder: (_) =>
-                                    const TodaySessionOverviewPage()));
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF159A9C),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
-                      ),
-                      child: Text(
-                        state.tr('بدء الجلسة الكاملة', 'Start Full Session'),
-                        style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white),
-                      ),
-                    ),
-                  ),
+                            state.tr('ابدأ التقييم', 'Start assessment'),
+                            Icons.psychology_alt_rounded,
+                            const Color(0xFF7555C7),
+                            () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (_) =>
+                                        const TodaysSessionPage())))),
+                    const SizedBox(width: 12),
+                    Expanded(
+                        child: _quickAction(
+                            context,
+                            state.tr('مواعيدي', 'My appointments'),
+                            Icons.event_available_rounded,
+                            _teal,
+                            onSchedule)),
+                  ]),
+                  if ((patient?.clinicianPlanNote ?? '').isNotEmpty) ...[
+                    const SizedBox(height: 16),
+                    _noteCard(context, state),
+                  ],
+                  const SizedBox(height: 12),
+                  Text(state.clinicalDisclaimer,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                          color: Colors.blueGrey.shade600,
+                          fontSize: 11,
+                          height: 1.5)),
                 ],
               ),
             ),
-          ],
-
-          const SizedBox(height: 25),
-
-          // كرت التنبيه الطبي (Clinical Disclaimer)
-          Container(
-            padding: const EdgeInsets.all(15),
-            decoration: BoxDecoration(
-              color: Colors.orange.shade50,
-              borderRadius: BorderRadius.circular(15),
-              border: Border.all(color: Colors.orange.withOpacity(0.3)),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.info_outline, color: Colors.orange),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    state.clinicalDisclaimer,
-                    style: const TextStyle(
-                        fontSize: 14,
-                        color: Colors.black87,
-                        fontStyle: FontStyle.italic),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 20),
-        ],
-      ),
-    );
-  }
-
-  Widget _aiRecTile(BuildContext context, AppState state, String domain) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        onTap: () {
-          Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (_) => ExerciseInstructionsPage(domain: domain)));
+          );
         },
-        leading: const CircleAvatar(
-          backgroundColor: Color(0xFF159A9C),
-          child: Icon(Icons.auto_awesome, color: Colors.white, size: 20),
-        ),
-        title: Text(
-          state.tr('تحسين $domain', 'Improve $domain'),
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-        contentPadding: EdgeInsets.zero,
-        visualDensity: VisualDensity.compact,
-      ),
-    );
+      );
+
+  Widget _welcomeCard(AppState state) => Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+            gradient: const LinearGradient(
+                colors: [_navy, Color(0xFF127D8B)],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft),
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(
+                  color: _navy.withOpacity(.16),
+                  blurRadius: 18,
+                  offset: const Offset(0, 9))
+            ]),
+        child: Row(children: [
+          Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text(
+                    state.tr(
+                        'كل خطوة صغيرة تصنع فرقاً', 'Every small step matters'),
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800)),
+                const SizedBox(height: 6),
+                Text(
+                    (state.activeUser?.assessmentStatus == 'approved' ||
+                            state.activeUser?.assessmentStatus == 'reviewed')
+                        ? state.tr(
+                            'مستواك التدريبي: ${_levelName(state.userLevel, true)}',
+                            'Training level: ${_levelName(state.userLevel, false)}')
+                        : state.tr('أكمل التقييم الأولي ليراجع المختص نتيجتك',
+                            'Complete your first assessment for clinician review'),
+                    style: const TextStyle(
+                        color: Color(0xFFE3F6F7), fontSize: 13, height: 1.45)),
+              ])),
+          const SizedBox(width: 12),
+          Container(
+              width: 56,
+              height: 56,
+              decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(.14),
+                  borderRadius: BorderRadius.circular(18)),
+              child: const Icon(Icons.psychology_alt_rounded,
+                  color: Colors.white, size: 32)),
+        ]),
+      );
+
+  Widget _sectionHeader(String title, String action, VoidCallback onTap) =>
+      Row(children: [
+        Expanded(
+            child: Text(title,
+                style: const TextStyle(
+                    color: _navy, fontSize: 17, fontWeight: FontWeight.w800))),
+        if (action.isNotEmpty)
+          TextButton(
+              onPressed: onTap,
+              child: Text(action,
+                  style: const TextStyle(
+                      color: _teal, fontWeight: FontWeight.w700)))
+      ]);
+
+  Widget _appointmentCard(
+      BuildContext context, AppState state, ScheduledRehabSession item) {
+    final date = intl.DateFormat('EEEE، d MMMM', state.isArabic ? 'ar' : 'en')
+        .format(item.scheduledAt);
+    final time = intl.DateFormat('jm', state.isArabic ? 'ar' : 'en')
+        .format(item.scheduledAt);
+    return Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: const Color(0xFFD9E7ED)),
+            boxShadow: [
+              BoxShadow(
+                  color: _navy.withOpacity(.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4))
+            ]),
+        child: Row(children: [
+          Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                  color: const Color(0xFFE6F7F5),
+                  borderRadius: BorderRadius.circular(15)),
+              child: const Icon(Icons.calendar_month_rounded, color: _teal)),
+          const SizedBox(width: 13),
+          Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                Text(item.type,
+                    style: const TextStyle(
+                        color: _navy,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+                Text('$date · $time',
+                    style: const TextStyle(
+                        color: Color(0xFF526A7C), fontSize: 13)),
+                Text(
+                    '${item.durationMinutes} ${state.tr('دقيقة', 'min')} · ${state.tr('موعد مع فريق التأهيل', 'Rehab team appointment')}',
+                    style: TextStyle(
+                        color: Colors.blueGrey.shade500, fontSize: 11))
+              ]))
+        ]));
   }
 
-  Widget _quickAction({
-    required BuildContext context,
-    required IconData icon,
-    required String title,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 12),
-        decoration: BoxDecoration(
-          color: Theme.of(context).cardColor,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: color.withOpacity(0.25), width: 2),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 34),
-            const SizedBox(height: 10),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF123B66)),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget _emptyAppointment(
+          BuildContext context, AppState state, VoidCallback onSchedule) =>
+      _surface(context,
+          child: Row(children: [
+            const Icon(Icons.event_busy_rounded, color: Color(0xFF7890A0)),
+            const SizedBox(width: 12),
+            Expanded(
+                child: Text(
+                    state.tr(
+                        'لا يوجد موعد قادم حالياً. سيظهر هنا عندما يحدده المعالج.',
+                        'No upcoming appointment. Your clinician will add it here.'),
+                    style: const TextStyle(
+                        color: Color(0xFF536B7D), fontSize: 13, height: 1.45))),
+            TextButton(
+                onPressed: onSchedule,
+                child: Text(state.tr('الجدول', 'Schedule')))
+          ]));
+
+  Widget _exerciseProgress(
+          BuildContext context, AppState state, int done, int total) =>
+      _surface(context,
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Text(state.tr('إنجاز الخطة', 'Plan completion'),
+                  style: const TextStyle(
+                      color: _navy, fontSize: 13, fontWeight: FontWeight.w700)),
+              Text('$done/$total',
+                  style: const TextStyle(
+                      color: _teal, fontWeight: FontWeight.w800))
+            ]),
+            const SizedBox(height: 9),
+            ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: LinearProgressIndicator(
+                    value: total == 0 ? 0 : done / total,
+                    minHeight: 8,
+                    backgroundColor: const Color(0xFFE7EEF1),
+                    color: _teal))
+          ]));
+
+  Widget _exerciseTile(
+          BuildContext context, AppState state, AssignedExercise item) =>
+      Container(
+          margin: const EdgeInsets.only(bottom: 8),
+          child: Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(15),
+              child: InkWell(
+                  onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => const DoctorPlanPage())),
+                  borderRadius: BorderRadius.circular(15),
+                  child: Padding(
+                      padding: const EdgeInsets.all(13),
+                      child: Row(children: [
+                        Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                                color: item.isCompleted
+                                    ? const Color(0xFFEAF7F0)
+                                    : const Color(0xFFEAF3FA),
+                                borderRadius: BorderRadius.circular(13)),
+                            child: Icon(
+                                item.isCompleted
+                                    ? Icons.check_rounded
+                                    : Icons.extension_rounded,
+                                color: item.isCompleted
+                                    ? const Color(0xFF238C60)
+                                    : _navy)),
+                        const SizedBox(width: 11),
+                        Expanded(
+                            child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                              Text(item.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      color: _navy,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700)),
+                              const SizedBox(height: 2),
+                              Text(item.domain,
+                                  style: const TextStyle(
+                                      color: Color(0xFF62798A), fontSize: 12))
+                            ])),
+                        Icon(
+                            item.isCompleted
+                                ? Icons.check_circle
+                                : Icons.chevron_left_rounded,
+                            color: item.isCompleted
+                                ? const Color(0xFF238C60)
+                                : _teal)
+                      ])))));
+
+  Widget _emptyExercises(BuildContext context, AppState state) =>
+      _surface(context,
+          child: Row(children: [
+            const Icon(Icons.assignment_outlined, color: _teal, size: 28),
+            const SizedBox(width: 12),
+            Expanded(
+                child: Text(
+                    state.tr(
+                        'بانتظار اعتماد خطتك من المعالج. ستظهر تمارينك هنا بعد اعتمادها.',
+                        'Your clinician is preparing your plan. Assigned exercises will appear here.'),
+                    style: const TextStyle(
+                        color: Color(0xFF536B7D), fontSize: 13, height: 1.45)))
+          ]));
+
+  Widget _quickAction(BuildContext context, String label, IconData icon,
+          Color color, VoidCallback onTap) =>
+      Material(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          child: InkWell(
+              onTap: onTap,
+              borderRadius: BorderRadius.circular(16),
+              child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 15, horizontal: 12),
+                  child: Row(children: [
+                    Icon(icon, color: color, size: 23),
+                    const SizedBox(width: 10),
+                    Expanded(
+                        child: Text(label,
+                            style: const TextStyle(
+                                color: _navy,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13)))
+                  ]))));
+
+  Widget _noteCard(BuildContext context, AppState state) => _surface(context,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Icon(Icons.sticky_note_2_outlined, color: Color(0xFFB97812)),
+        const SizedBox(width: 10),
+        Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(state.tr('ملاحظة المعالج', 'Clinician note'),
+              style:
+                  const TextStyle(color: _navy, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 4),
+          Text(state.activeUser?.clinicianPlanNote ?? '',
+              style: const TextStyle(color: Color(0xFF526A7C), height: 1.5))
+        ]))
+      ]));
+
+  Widget _surface(BuildContext context, {required Widget child}) => Container(
+      padding: const EdgeInsets.all(15),
+      decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(17),
+          border: Border.all(color: const Color(0xFFDCE7ED))),
+      child: child);
+
+  String _levelName(int level, bool arabic) => arabic
+      ? level <= 1
+          ? 'مبتدئ'
+          : level == 2
+              ? 'متوسط'
+              : 'متقدم'
+      : level <= 1
+          ? 'Beginner'
+          : level == 2
+              ? 'Intermediate'
+              : 'Advanced';
 }

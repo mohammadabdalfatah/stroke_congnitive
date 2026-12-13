@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../../services/app_state.dart';
 import '../login/login_page.dart';
 import '../../widgets/app_logo.dart';
-import '../../widgets/fill_scroll_view.dart';
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
@@ -12,13 +12,14 @@ class WelcomePage extends StatelessWidget {
     final state = AppState.instance;
     return Scaffold(
       body: SafeArea(
-        child: FillScrollView(
+        child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 30.0, vertical: 40),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const AppLogo(size: 140, showCaption: false),
-              const SizedBox(height: 45),
+              const Spacer(),
+              const AppLogo(size: 140),
+              const Spacer(),
               Text(
                 state.tr('منصة التأهيل المعرفي', 'Cognitive Rehab'),
                 style: const TextStyle(
@@ -41,7 +42,7 @@ class WelcomePage extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 45),
+              const Spacer(),
               SizedBox(
                 width: double.infinity,
                 height: 70,
@@ -54,14 +55,17 @@ class WelcomePage extends StatelessWidget {
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF159A9C),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
                     elevation: 5,
                   ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      state.tr('ابدأ الآن', 'Get Started'),
-                      style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white),
+                  child: Text(
+                    state.tr('ابدأ الآن', 'Get Started'),
+                    style: const TextStyle(
+                      fontSize: 26,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
                     ),
                   ),
                 ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
+
 import '../../services/app_state.dart';
 import '../chat/chat_page.dart';
 
@@ -34,8 +35,10 @@ class DoctorChatsPage extends StatelessWidget {
             child: patients.isEmpty
                 ? Center(
                     child: Text(
-                      state.tr('لا يوجد مرضى مسجلون بعد',
-                          'No registered patients yet'),
+                      state.tr(
+                        'لا يوجد مرضى مسجلون بعد',
+                        'No registered patients yet',
+                      ),
                       style: const TextStyle(fontSize: 18, color: Colors.grey),
                     ),
                   )
@@ -53,8 +56,10 @@ class DoctorChatsPage extends StatelessWidget {
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.forum_outlined,
-                                color: Color(0xFF159A9C)),
+                            const Icon(
+                              Icons.forum_outlined,
+                              color: Color(0xFF159A9C),
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Text(
@@ -62,8 +67,10 @@ class DoctorChatsPage extends StatelessWidget {
                                   'تواصل مع مرضاك لمتابعة الالتزام وتعديل الخطة.',
                                   'Chat with patients to follow adherence and adjust plans.',
                                 ),
-                                style:
-                                    const TextStyle(fontSize: 14, height: 1.4),
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  height: 1.4,
+                                ),
                               ),
                             ),
                           ],
@@ -102,10 +109,8 @@ class DoctorChatsPage extends StatelessWidget {
         onTap: () => Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ChatPage(
-              patientEmail: patient.email,
-              asDoctor: true,
-            ),
+            builder: (_) =>
+                ChatPage(patientEmail: patient.email, asDoctor: true),
           ),
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -128,8 +133,10 @@ class DoctorChatsPage extends StatelessWidget {
                 patient.fullName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style:
-                    const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
             if (last != null)
@@ -153,16 +160,19 @@ class DoctorChatsPage extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 14,
                     color: unread > 0 ? const Color(0xFF123B66) : Colors.grey,
-                    fontWeight:
-                        unread > 0 ? FontWeight.w600 : FontWeight.normal,
+                    fontWeight: unread > 0
+                        ? FontWeight.w600
+                        : FontWeight.normal,
                   ),
                 ),
               ),
               if (unread > 0) ...[
                 const SizedBox(width: 6),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF159A9C),
                     borderRadius: BorderRadius.circular(10),

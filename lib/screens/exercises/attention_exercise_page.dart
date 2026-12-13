@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../services/app_state.dart';
 import 'session_progress_page.dart';
 
@@ -23,12 +24,23 @@ class _AttentionExercisePageState extends State<AttentionExercisePage> {
 
     // توليد شبكة أشكال بناءً على المستوى
     if (level == 1) {
-      gridShapes = [Icons.square_outlined, Icons.change_history, Icons.circle, Icons.star_border];
+      gridShapes = [
+        Icons.square_outlined,
+        Icons.change_history,
+        Icons.circle,
+        Icons.star_border,
+      ];
       targetIndex = 2;
     } else {
       gridShapes = [
-        Icons.square_outlined, Icons.change_history, Icons.star_border, Icons.hexagon_outlined,
-        Icons.pentagon_outlined, Icons.circle, Icons.square_outlined, Icons.change_history,
+        Icons.square_outlined,
+        Icons.change_history,
+        Icons.star_border,
+        Icons.hexagon_outlined,
+        Icons.pentagon_outlined,
+        Icons.circle,
+        Icons.square_outlined,
+        Icons.change_history,
       ];
       targetIndex = 5;
     }
@@ -50,7 +62,10 @@ class _AttentionExercisePageState extends State<AttentionExercisePage> {
     );
 
     Future.delayed(const Duration(milliseconds: 600), () {
-      Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const SessionProgressPage()));
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const SessionProgressPage()),
+      );
     });
   }
 
@@ -59,18 +74,27 @@ class _AttentionExercisePageState extends State<AttentionExercisePage> {
     final state = AppState.instance;
 
     return Scaffold(
-      appBar: AppBar(title: Text(state.tr('تمرين الانتباه', 'Attention Exercise'))),
+      appBar: AppBar(
+        title: Text(state.tr('تمرين الانتباه', 'Attention Exercise')),
+      ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(28),
+        child: Padding(
+          padding: const EdgeInsets.all(30),
           child: Column(
             children: [
               Text(
-                state.tr('اضغط على "الدائرة" فور العثور عليها:', 'Tap the "Circle" as soon as you find it:'),
+                state.tr(
+                  'اضغط على "الدائرة" فور العثور عليها:',
+                  'Tap the "Circle" as soon as you find it:',
+                ),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF123B66),
+                ),
               ),
-              const SizedBox(height: 30),
+              const SizedBox(height: 40),
               // الشكل المستهدف للتوضيح
               Container(
                 width: 100,
@@ -80,12 +104,15 @@ class _AttentionExercisePageState extends State<AttentionExercisePage> {
                   shape: BoxShape.circle,
                   border: Border.all(color: const Color(0xFF159A9C), width: 2),
                 ),
-                child: const Icon(Icons.circle, size: 60, color: Color(0xFF159A9C)),
+                child: const Icon(
+                  Icons.circle,
+                  size: 60,
+                  color: Color(0xFF159A9C),
+                ),
               ),
-              const SizedBox(height: 30),
+              const Spacer(),
               GridView.builder(
                 shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 3,
                   crossAxisSpacing: 20,
@@ -98,19 +125,31 @@ class _AttentionExercisePageState extends State<AttentionExercisePage> {
                     onTap: () => _onShapeTap(index),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: isSel ? (index == targetIndex ? Colors.green[100] : Colors.red[100]) : Colors.white,
+                        color: isSel
+                            ? (index == targetIndex
+                                  ? Colors.green[100]
+                                  : Colors.red[100])
+                            : Colors.white,
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: isSel ? (index == targetIndex ? Colors.green : Colors.red) : Colors.grey.shade300,
+                          color: isSel
+                              ? (index == targetIndex
+                                    ? Colors.green
+                                    : Colors.red)
+                              : Colors.grey.shade300,
                           width: 3,
                         ),
                       ),
-                      child: Icon(gridShapes[index], size: 55, color: const Color(0xFF123B66)),
+                      child: Icon(
+                        gridShapes[index],
+                        size: 55,
+                        color: const Color(0xFF123B66),
+                      ),
                     ),
                   );
                 },
               ),
-              const SizedBox(height: 20),
+              const Spacer(),
             ],
           ),
         ),

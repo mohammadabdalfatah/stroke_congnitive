@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../services/app_state.dart';
 import 'exercise_instructions_page.dart';
 import 'session_summary_page.dart';
@@ -13,13 +14,15 @@ class SessionProgressPage extends StatelessWidget {
       builder: (context, _) {
         final state = AppState.instance;
         final assigned = state.assignedDomains;
-        
+
         int completedCount = 0;
         for (var domain in assigned) {
           if (state.isDomainCompletedToday(domain)) completedCount++;
         }
 
-        double progress = assigned.isEmpty ? 0 : completedCount / assigned.length;
+        double progress = assigned.isEmpty
+            ? 0
+            : completedCount / assigned.length;
 
         return Scaffold(
           appBar: AppBar(
@@ -37,18 +40,21 @@ class SessionProgressPage extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: Text(
-                          state.tr('المهام المنجزة', 'Tasks Completed'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+                      Text(
+                        state.tr('المهام المنجزة', 'Tasks Completed'),
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF123B66),
                         ),
                       ),
-                      const SizedBox(width: 8),
                       Text(
                         '$completedCount / ${assigned.length}',
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Color(0xFF159A9C)),
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF159A9C),
+                        ),
                       ),
                     ],
                   ),
@@ -79,26 +85,55 @@ class SessionProgressPage extends StatelessWidget {
                     child: ElevatedButton(
                       onPressed: () {
                         if (completedCount == assigned.length) {
-                          Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const SessionSummaryPage()));
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const SessionSummaryPage(),
+                            ),
+                          );
                         } else {
                           try {
-                            String nextDomain = assigned.firstWhere((d) => !state.isDomainCompletedToday(d));
-                            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => _getPageForDomain(nextDomain)));
+                            String nextDomain = assigned.firstWhere(
+                              (d) => !state.isDomainCompletedToday(d),
+                            );
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => _getPageForDomain(nextDomain),
+                              ),
+                            );
                           } catch (e) {
-                            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const SessionSummaryPage()));
+                            Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const SessionSummaryPage(),
+                              ),
+                            );
                           }
                         }
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF159A9C),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(18),
+                        ),
                         elevation: 4,
                       ),
                       child: Text(
-                        completedCount == assigned.length 
-                          ? state.tr('عرض ملخص الجلسة', 'View Session Summary')
-                          : state.tr('متابعة التمرين التالي', 'Continue to Next Drill'),
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+                        completedCount == assigned.length
+                            ? state.tr(
+                                'عرض ملخص الجلسة',
+                                'View Session Summary',
+                              )
+                            : state.tr(
+                                'متابعة التمرين التالي',
+                                'Continue to Next Drill',
+                              ),
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
                       ),
                     ),
                   ),
@@ -113,12 +148,18 @@ class SessionProgressPage extends StatelessWidget {
 
   Widget _getPageForDomain(String domain) {
     switch (domain) {
-      case 'الذاكرة': return const ExerciseInstructionsPage(domain: 'الذاكرة');
-      case 'الانتباه': return const ExerciseInstructionsPage(domain: 'الانتباه');
-      case 'سرعة الاستجابة': return const ExerciseInstructionsPage(domain: 'سرعة الاستجابة');
-      case 'حل المشكلات': return const ExerciseInstructionsPage(domain: 'حل المشكلات');
-      case 'الإدراك البصري': return const ExerciseInstructionsPage(domain: 'الإدراك البصري');
-      default: return const SessionSummaryPage();
+      case 'الذاكرة':
+        return const ExerciseInstructionsPage(domain: 'الذاكرة');
+      case 'الانتباه':
+        return const ExerciseInstructionsPage(domain: 'الانتباه');
+      case 'سرعة الاستجابة':
+        return const ExerciseInstructionsPage(domain: 'سرعة الاستجابة');
+      case 'حل المشكلات':
+        return const ExerciseInstructionsPage(domain: 'حل المشكلات');
+      case 'الإدراك البصري':
+        return const ExerciseInstructionsPage(domain: 'الإدراك البصري');
+      default:
+        return const SessionSummaryPage();
     }
   }
 
@@ -130,25 +171,23 @@ class SessionProgressPage extends StatelessWidget {
         color: isDone ? const Color(0xFFF0FDFA) : Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: isDone ? const Color(0xFF159A9C).withOpacity(0.5) : Colors.grey.shade200,
+          color: isDone
+              ? const Color(0xFF159A9C).withOpacity(0.5)
+              : Colors.grey.shade200,
           width: 2,
         ),
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 20,
-                fontWeight: isDone ? FontWeight.bold : FontWeight.w500,
-                color: isDone ? const Color(0xFF123B66) : Colors.grey.shade600,
-              ),
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: isDone ? FontWeight.bold : FontWeight.w500,
+              color: isDone ? const Color(0xFF123B66) : Colors.grey.shade600,
             ),
           ),
-          const SizedBox(width: 8),
           Icon(
             isDone ? Icons.check_circle : Icons.circle_outlined,
             color: isDone ? const Color(0xFF159A9C) : Colors.grey.shade300,

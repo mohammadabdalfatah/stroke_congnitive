@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../services/app_state.dart';
 import 'session_progress_page.dart';
 
@@ -124,11 +126,19 @@ class _MemoryExercisePageState extends State<MemoryExercisePage> {
             children: [
               Text(
                 state.tr(
-                  isMemorizing ? 'تذكر الصور التالية جيداً:' : 'اختر الصور التي ظهرت سابقاً:',
-                  isMemorizing ? 'Memorize these images:' : 'Select images you saw earlier:',
+                  isMemorizing
+                      ? 'تذكر الصور التالية جيداً:'
+                      : 'اختر الصور التي ظهرت سابقاً:',
+                  isMemorizing
+                      ? 'Memorize these images:'
+                      : 'Select images you saw earlier:',
                 ),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF123B66),
+                ),
               ),
               const SizedBox(height: 30),
               if (isMemorizing) ...[
@@ -136,23 +146,26 @@ class _MemoryExercisePageState extends State<MemoryExercisePage> {
                 const SizedBox(height: 40),
                 Expanded(
                   child: GridView.builder(
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 20,
-                      mainAxisSpacing: 20,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 20,
+                          mainAxisSpacing: 20,
+                        ),
                     itemCount: targetItems.length,
-                    itemBuilder: (context, index) => _imageCard(targetItems[index], false),
+                    itemBuilder: (context, index) =>
+                        _imageCard(targetItems[index], false),
                   ),
                 ),
               ] else ...[
                 Expanded(
                   child: GridView.builder(
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      crossAxisSpacing: 15,
-                      mainAxisSpacing: 15,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 3,
+                          crossAxisSpacing: 15,
+                          mainAxisSpacing: 15,
+                        ),
                     itemCount: allChoices.length,
                     itemBuilder: (context, index) {
                       bool isSelected = selectedIndices.contains(index);
@@ -179,12 +192,18 @@ class _MemoryExercisePageState extends State<MemoryExercisePage> {
                     onPressed: selectedIndices.isEmpty ? null : _finish,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF159A9C),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
                       elevation: 5,
                     ),
                     child: Text(
                       state.tr('تأكيد الإجابة', 'Confirm Answer'),
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+                      style: const TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -212,7 +231,11 @@ class _MemoryExercisePageState extends State<MemoryExercisePage> {
         ),
         Text(
           '0$secondsRemaining',
-          style: const TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Color(0xFF159A9C)),
+          style: const TextStyle(
+            fontSize: 36,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF159A9C),
+          ),
         ),
       ],
     );
@@ -235,13 +258,7 @@ class _MemoryExercisePageState extends State<MemoryExercisePage> {
           ),
         ],
       ),
-      child: Center(
-        child: Icon(
-          item['icon'],
-          size: 65,
-          color: item['color'],
-        ),
-      ),
+      child: Center(child: Icon(item['icon'], size: 65, color: item['color'])),
     );
   }
 }

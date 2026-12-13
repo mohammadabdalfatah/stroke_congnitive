@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../services/app_state.dart';
 import '../login/login_page.dart';
 
@@ -59,9 +60,9 @@ class DoctorProfilePage extends StatelessWidget {
                       doctor.fullName.replaceAll('د.', '').trim().isEmpty
                           ? 'ط'
                           : doctor.fullName
-                              .replaceAll('د.', '')
-                              .trim()
-                              .substring(0, 1),
+                                .replaceAll('د.', '')
+                                .trim()
+                                .substring(0, 1),
                       style: const TextStyle(
                         fontSize: 40,
                         fontWeight: FontWeight.bold,
@@ -83,8 +84,10 @@ class DoctorProfilePage extends StatelessWidget {
                 Text(
                   doctor.specialty,
                   textAlign: TextAlign.center,
-                  style:
-                      const TextStyle(fontSize: 16, color: Color(0xFF526577)),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    color: Color(0xFF526577),
+                  ),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -127,19 +130,27 @@ class DoctorProfilePage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 24),
-                _infoTile(context, Icons.local_hospital_outlined,
-                    state.tr('جهة العمل', 'Hospital'), doctor.hospital),
+                _infoTile(
+                  context,
+                  Icons.local_hospital_outlined,
+                  state.tr('جهة العمل', 'Hospital'),
+                  doctor.hospital,
+                ),
                 const SizedBox(height: 10),
-                _infoTile(context, Icons.phone_outlined,
-                    state.tr('الهاتف', 'Phone'), doctor.phone),
+                _infoTile(
+                  context,
+                  Icons.phone_outlined,
+                  state.tr('الهاتف', 'Phone'),
+                  doctor.phone,
+                ),
                 const SizedBox(height: 10),
                 _infoTile(
                   context,
                   Icons.verified_user_outlined,
                   state.tr('الصلاحيات', 'Permissions'),
                   state.tr(
-                    'متابعة المرضى، إضافة التمارين، المحادثة',
-                    'Patient follow-up, assign exercises, chat',
+                    'متابعة المرضى وإضافة التمارين والخطط',
+                    'Patient follow-up, exercise and plan management',
                   ),
                 ),
                 const SizedBox(height: 28),
@@ -186,8 +197,10 @@ class DoctorProfilePage extends StatelessWidget {
             color: Colors.white,
           ),
         ),
-        Text(label,
-            style: const TextStyle(fontSize: 13, color: Colors.white70)),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 13, color: Colors.white70),
+        ),
       ],
     );
   }
@@ -213,12 +226,16 @@ class DoctorProfilePage extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(label,
-                    style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                Text(
+                  label,
+                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                ),
                 Text(
                   value.isEmpty ? '—' : value,
                   style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w600),
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
@@ -250,10 +267,14 @@ class DoctorProfilePage extends StatelessWidget {
               _dialogField(nameController, state.tr('الاسم', 'Name')),
               const SizedBox(height: 10),
               _dialogField(
-                  specialtyController, state.tr('التخصص', 'Specialty')),
+                specialtyController,
+                state.tr('التخصص', 'Specialty'),
+              ),
               const SizedBox(height: 10),
               _dialogField(
-                  hospitalController, state.tr('جهة العمل', 'Hospital')),
+                hospitalController,
+                state.tr('جهة العمل', 'Hospital'),
+              ),
               const SizedBox(height: 10),
               _dialogField(phoneController, state.tr('الهاتف', 'Phone')),
             ],
@@ -275,7 +296,8 @@ class DoctorProfilePage extends StatelessWidget {
               Navigator.pop(dialogContext);
             },
             style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF159A9C)),
+              backgroundColor: const Color(0xFF159A9C),
+            ),
             child: Text(state.tr('حفظ', 'Save')),
           ),
         ],

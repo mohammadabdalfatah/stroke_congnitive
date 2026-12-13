@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../services/app_state.dart';
 import 'session_progress_page.dart';
 
@@ -23,19 +24,34 @@ class _VisualPerceptionPageState extends State<VisualPerceptionPage> {
 
   void _setupLevel() {
     int level = AppState.instance.userLevel;
-    
+
     final allIcons = [
-      Icons.change_history, Icons.square_outlined, Icons.circle_outlined,
-      Icons.pentagon_outlined, Icons.star_border, Icons.hexagon_outlined,
-      Icons.crop_7_5, Icons.diamond_outlined,
+      Icons.change_history,
+      Icons.square_outlined,
+      Icons.circle_outlined,
+      Icons.pentagon_outlined,
+      Icons.star_border,
+      Icons.hexagon_outlined,
+      Icons.crop_7_5,
+      Icons.diamond_outlined,
     ];
 
     targetIcon = allIcons[0]; // المثلث كمثال أساسي
 
     if (level == 1) {
-      options = [Icons.square_outlined, Icons.change_history, Icons.circle_outlined]..shuffle();
+      options = [
+        Icons.square_outlined,
+        Icons.change_history,
+        Icons.circle_outlined,
+      ]..shuffle();
     } else if (level == 2) {
-      options = [Icons.square_outlined, Icons.change_history, Icons.circle_outlined, Icons.star_border, Icons.pentagon_outlined]..shuffle();
+      options = [
+        Icons.square_outlined,
+        Icons.change_history,
+        Icons.circle_outlined,
+        Icons.star_border,
+        Icons.pentagon_outlined,
+      ]..shuffle();
     } else {
       options = List.from(allIcons)..shuffle();
     }
@@ -44,7 +60,7 @@ class _VisualPerceptionPageState extends State<VisualPerceptionPage> {
   void _choose(IconData selectedIcon) {
     stopwatch.stop();
     double timeSpent = stopwatch.elapsedMilliseconds / 1000.0;
-    
+
     bool isCorrect = selectedIcon == targetIcon;
     int score = isCorrect ? 95 : 40;
 
@@ -74,18 +90,25 @@ class _VisualPerceptionPageState extends State<VisualPerceptionPage> {
         ),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                state.tr('أي شكل يطابق الشكل الأساسي؟', 'Which shape matches the base?'),
-                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+                state.tr(
+                  'أي شكل يطابق الشكل الأساسي؟',
+                  'Which shape matches the base?',
+                ),
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF123B66),
+                ),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 30),
-              
+              const SizedBox(height: 40),
+
               // الشكل الأساسي
               Center(
                 child: Container(
@@ -93,15 +116,27 @@ class _VisualPerceptionPageState extends State<VisualPerceptionPage> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: const Color(0xFF159A9C), width: 3),
-                    boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 15)],
+                    border: Border.all(
+                      color: const Color(0xFF159A9C),
+                      width: 3,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 15,
+                      ),
+                    ],
                   ),
-                  child: Icon(targetIcon, size: 100, color: const Color(0xFF159A9C)),
+                  child: Icon(
+                    targetIcon,
+                    size: 100,
+                    color: const Color(0xFF159A9C),
+                  ),
                 ),
               ),
-              
-              const SizedBox(height: 30),
-              
+
+              const Spacer(),
+
               // الخيارات
               Wrap(
                 spacing: 20,
@@ -116,16 +151,28 @@ class _VisualPerceptionPageState extends State<VisualPerceptionPage> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.grey.shade300, width: 2),
-                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10)],
+                        border: Border.all(
+                          color: Colors.grey.shade300,
+                          width: 2,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.03),
+                            blurRadius: 10,
+                          ),
+                        ],
                       ),
-                      child: Icon(icon, size: 60, color: const Color(0xFF123B66)),
+                      child: Icon(
+                        icon,
+                        size: 60,
+                        color: const Color(0xFF123B66),
+                      ),
                     ),
                   );
                 }).toList(),
               ),
-              
-              const SizedBox(height: 25),
+
+              const Spacer(),
             ],
           ),
         ),

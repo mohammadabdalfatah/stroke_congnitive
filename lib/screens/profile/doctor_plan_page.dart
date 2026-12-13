@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
+
 import '../../services/app_state.dart';
-import '../chat/chat_page.dart';
 import '../exercises/exercise_instructions_page.dart';
+import 'weekly_plan_page.dart';
+import 'contact_clinician_page.dart';
 
 class DoctorPlanPage extends StatelessWidget {
   const DoctorPlanPage({super.key});
@@ -27,9 +29,14 @@ class DoctorPlanPage extends StatelessWidget {
           );
         }
 
-        final unread = state.patientUnreadCount;
         final exercises = patient.assignedExercises;
         final notes = patient.doctorNotes;
+        final upcoming = patient.appointments
+            .where((item) =>
+                item.status == 'مجدولة' &&
+                item.scheduledAt.isAfter(DateTime.now()))
+            .toList()
+          ..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt));
 
         return Scaffold(
           appBar: AppBar(
@@ -38,45 +45,19 @@ class DoctorPlanPage extends StatelessWidget {
               style: const TextStyle(fontSize: 23, fontWeight: FontWeight.bold),
             ),
             actions: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.chat_bubble_outline, size: 27),
-                    tooltip: state.tr('المحادثة', 'Chat'),
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ChatPage(
-                          patientEmail: patient.email,
-                          asDoctor: false,
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (unread > 0)
-                    Positioned(
-                      right: 6,
-                      top: 6,
-                      child: Container(
-                        padding: const EdgeInsets.all(5),
-                        decoration: const BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          '$unread',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+              IconButton(
+                tooltip: state.tr('التواصل مع المعالج', 'Contact clinician'),
+                onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const ContactClinicianPage())),
+                icon: const Icon(Icons.support_agent_rounded),
               ),
-              const SizedBox(width: 6),
+              IconButton(
+                tooltip: state.tr('تحديث الخطة', 'Refresh plan'),
+                onPressed: () => state.refreshPatientPortalData(),
+                icon: const Icon(Icons.sync_rounded),
+              ),
             ],
           ),
           body: SafeArea(
@@ -84,6 +65,8 @@ class DoctorPlanPage extends StatelessWidget {
               padding: const EdgeInsets.all(18),
               children: [
                 _doctorHeader(context, state, patient),
+                const SizedBox(height: 14),
+                _planSummary(context, state, patient),
                 const SizedBox(height: 20),
                 Row(
                   children: [
@@ -118,6 +101,33 @@ class DoctorPlanPage extends StatelessWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: 18),
+                _sectionTitle(
+                    state,
+                    state.tr('المواعيد القادمة', 'Upcoming appointments'),
+                    Icons.event_available_rounded),
+                const SizedBox(height: 10),
+                if (upcoming.isEmpty)
+                  _emptyCard(
+                      context,
+                      state.tr('لا توجد مواعيد قادمة مسجلة.',
+                          'There are no upcoming appointments.'))
+                else
+                  ...upcoming
+                      .take(3)
+                      .map((item) => _appointmentCard(context, state, item)),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton.icon(
+                    onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const WeeklyPlanPage())),
+                    icon: const Icon(Icons.calendar_month_rounded, size: 17),
+                    label: Text(state.tr(
+                        'عرض جدول المواعيد', 'View appointment schedule')),
+                  ),
+                ),
                 const SizedBox(height: 24),
                 _sectionTitle(
                   state,
@@ -129,14 +139,13 @@ class DoctorPlanPage extends StatelessWidget {
                   _emptyCard(
                     context,
                     state.tr(
-                      'لا توجد تمارين معينة حالياً. يمكنك التدرب من مكتبة التمارين.',
-                      'No assigned exercises yet. You can practice from the library.',
+                      'لا توجد تمارين معينة حالياً. ستظهر هنا التمارين التي يضيفها المعالج إلى خطتك.',
+                      'No exercises assigned yet. Exercises selected by your clinician will appear here.',
                     ),
                   )
                 else
                   ...exercises.map(
-                    (exercise) =>
-                        _exerciseCard(context, state, patient, exercise),
+                    (exercise) => _exerciseCard(context, state, exercise),
                   ),
                 const SizedBox(height: 24),
                 _sectionTitle(
@@ -149,46 +158,150 @@ class DoctorPlanPage extends StatelessWidget {
                   _emptyCard(
                     context,
                     state.tr(
-                        'لا توجد ملاحظات من الطبيب.', 'No doctor notes yet.'),
+                      'لا توجد ملاحظات من الطبيب.',
+                      'No doctor notes yet.',
+                    ),
                   )
                 else
                   ...notes.map((note) => _noteCard(context, state, note)),
-                const SizedBox(height: 22),
-                SizedBox(
-                  height: 56,
-                  child: ElevatedButton.icon(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ChatPage(
-                          patientEmail: patient.email,
-                          asDoctor: false,
-                        ),
-                      ),
-                    ),
-                    icon: const Icon(Icons.forum_outlined, size: 24),
-                    label: Text(
-                      state.tr('محادثة الطبيب', 'Chat with Doctor'),
-                      style: const TextStyle(
-                        fontSize: 19,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                    ),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF123B66),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                    ),
-                  ),
-                ),
                 const SizedBox(height: 20),
               ],
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _planSummary(
+      BuildContext context, AppState state, PatientUser patient) {
+    final level = patient.planDifficultyLabel;
+    final template = patient.planTemplateName;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFDCE7ED)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.layers_rounded, color: Color(0xFF119A9B)),
+              const SizedBox(width: 7),
+              Expanded(
+                child: Text(
+                  state.tr('الخطة الحالية', 'Current plan'),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF123B66),
+                  ),
+                ),
+              ),
+              if (patient.planAdaptive)
+                const Icon(Icons.auto_awesome_rounded,
+                    color: Color(0xFF1D7A4C), size: 18),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              _planPill(
+                state.tr('المستوى: $level', 'Level: $level'),
+                const Color(0xFF119A9B),
+              ),
+              if (patient.planAdaptive)
+                _planPill(
+                  state.tr('صعوبة تكيفية', 'Adaptive difficulty'),
+                  const Color(0xFF1D7A4C),
+                ),
+              _planPill(
+                '${patient.planDurationWeeks} ${state.tr('أسابيع', 'weeks')}',
+                const Color(0xFF123B66),
+              ),
+              _planPill(
+                '${patient.doctorAssignedSessions} ${state.tr('جلسات/أسبوع', 'sessions/week')}',
+                const Color(0xFFB57B18),
+              ),
+            ],
+          ),
+          if (template.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            Text(
+              '${state.tr('القالب المطبّق', 'Applied template')}: $template',
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF183B55),
+              ),
+            ),
+          ],
+          const SizedBox(height: 6),
+          Text(
+            state.tr(
+              'هذه الخطة مشتركة مع حساب المعالج على الويب، وتُحدَّث تلقائيًا عند تغيّرها.',
+              'This plan is shared with your clinician on the web and updates automatically.',
+            ),
+            style: const TextStyle(
+                fontSize: 10.5, color: Color(0xFF526A7C), height: 1.6),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _planPill(String text, Color color) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.10),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: color.withOpacity(0.25)),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          color: color,
+        ),
+      ),
+    );
+  }
+
+  Widget _appointmentCard(
+      BuildContext context, AppState state, ScheduledRehabSession item) {
+    final locale = state.isArabic ? 'ar' : 'en';
+    final date =
+        intl.DateFormat('EEEE، d MMMM yyyy', locale).format(item.scheduledAt);
+    final time = intl.DateFormat('jm', locale).format(item.scheduledAt);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(13),
+      decoration: BoxDecoration(
+          color: Theme.of(context).cardColor,
+          borderRadius: BorderRadius.circular(15),
+          border: Border.all(color: const Color(0xFFDCE7ED))),
+      child: Row(children: [
+        const Icon(Icons.event_available_rounded, color: Color(0xFF119A9B)),
+        const SizedBox(width: 10),
+        Expanded(
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(item.type,
+              style: const TextStyle(
+                  fontWeight: FontWeight.w800, color: Color(0xFF123B66))),
+          Text('$date · $time',
+              style: const TextStyle(fontSize: 12, color: Color(0xFF526A7C))),
+        ])),
+        Text('${item.durationMinutes} ${state.tr('دقيقة', 'min')}',
+            style: const TextStyle(fontSize: 11, color: Color(0xFF526A7C))),
+      ]),
     );
   }
 
@@ -201,6 +314,12 @@ class DoctorPlanPage extends StatelessWidget {
         .where((entry) => entry.value)
         .map((entry) => entry.key)
         .join(' • ');
+    final nextDate = DateTime.tryParse(patient.nextAppointment)?.toLocal();
+    final nextLabel = nextDate == null
+        ? ''
+        : intl.DateFormat(
+                'EEEE، d MMMM yyyy · jm', state.isArabic ? 'ar' : 'en')
+            .format(nextDate);
 
     return Container(
       padding: const EdgeInsets.all(18),
@@ -220,8 +339,11 @@ class DoctorPlanPage extends StatelessWidget {
               const CircleAvatar(
                 radius: 25,
                 backgroundColor: Colors.white24,
-                child:
-                    Icon(Icons.medical_services, color: Colors.white, size: 27),
+                child: Icon(
+                  Icons.medical_services,
+                  color: Colors.white,
+                  size: 27,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -230,8 +352,10 @@ class DoctorPlanPage extends StatelessWidget {
                   children: [
                     Text(
                       state.tr('طبيبك المتابع', 'Your Doctor'),
-                      style:
-                          const TextStyle(fontSize: 12, color: Colors.white70),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.white70,
+                      ),
                     ),
                     Text(
                       patient.doctorName.isEmpty
@@ -253,15 +377,20 @@ class DoctorPlanPage extends StatelessWidget {
           const SizedBox(height: 12),
           Row(
             children: [
-              const Icon(Icons.event_available,
-                  color: Colors.white70, size: 20),
+              const Icon(
+                Icons.event_available,
+                color: Colors.white70,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   patient.nextAppointment.isEmpty
                       ? state.tr(
-                          'لا يوجد موعد قادم محدد', 'No upcoming appointment')
-                      : '${state.tr('الموعد القادم', 'Next appointment')}: ${patient.nextAppointment}',
+                          'لا يوجد موعد قادم محدد',
+                          'No upcoming appointment',
+                        )
+                      : '${state.tr('الموعد القادم', 'Next appointment')}: $nextLabel',
                   style: const TextStyle(fontSize: 14, color: Colors.white),
                 ),
               ),
@@ -277,10 +406,15 @@ class DoctorPlanPage extends StatelessWidget {
                 child: Text(
                   activeDays.isEmpty
                       ? state.tr(
-                          'لم تحدد أيام الجلسات', 'No session days selected')
+                          'لم تحدد أيام الجلسات',
+                          'No session days selected',
+                        )
                       : '${state.tr('أيام الجلسات', 'Session days')}: $activeDays',
                   style: const TextStyle(
-                      fontSize: 14, color: Colors.white, height: 1.4),
+                    fontSize: 14,
+                    color: Colors.white,
+                    height: 1.4,
+                  ),
                 ),
               ),
             ],
@@ -331,7 +465,6 @@ class DoctorPlanPage extends StatelessWidget {
   Widget _exerciseCard(
     BuildContext context,
     AppState state,
-    PatientUser patient,
     AssignedExercise exercise,
   ) {
     return Container(
@@ -400,7 +533,10 @@ class DoctorPlanPage extends StatelessWidget {
             Text(
               exercise.instructions,
               style: const TextStyle(
-                  fontSize: 15, height: 1.45, color: Color(0xFF526577)),
+                fontSize: 15,
+                height: 1.45,
+                color: Color(0xFF526577),
+              ),
             ),
           ],
           const SizedBox(height: 10),
@@ -435,13 +571,16 @@ class DoctorPlanPage extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) =>
-                          ExerciseInstructionsPage(domain: exercise.domain),
-                    ),
-                  ),
+                  onPressed: () {
+                    state.setPendingAssignedExercise(exercise.id);
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            ExerciseInstructionsPage(domain: exercise.domain),
+                      ),
+                    );
+                  },
                   icon: const Icon(Icons.play_arrow, size: 20),
                   label: Text(
                     state.tr('ابدأ التمرين', 'Start'),
@@ -450,44 +589,6 @@ class DoctorPlanPage extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: const Color(0xFF159A9C),
                     side: const BorderSide(color: Color(0xFF159A9C)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: ElevatedButton.icon(
-                  onPressed: exercise.isCompleted
-                      ? null
-                      : () {
-                          final done = state.completeAssignedExercise(
-                            patient,
-                            exercise.id,
-                          );
-                          if (done) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  state.tr(
-                                    'تم تسجيل إنجاز التمرين',
-                                    'Exercise marked as completed',
-                                  ),
-                                  style: const TextStyle(fontSize: 15),
-                                ),
-                                backgroundColor: const Color(0xFF159A9C),
-                              ),
-                            );
-                          }
-                        },
-                  icon: const Icon(Icons.check, size: 20),
-                  label: Text(
-                    state.tr('تم', 'Done'),
-                    style: const TextStyle(fontSize: 15),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF159A9C),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -516,7 +617,10 @@ class DoctorPlanPage extends StatelessWidget {
           Text(
             note.text,
             style: const TextStyle(
-                fontSize: 15, height: 1.45, color: Color(0xFF78350F)),
+              fontSize: 15,
+              height: 1.45,
+              color: Color(0xFF78350F),
+            ),
           ),
           const SizedBox(height: 6),
           Text(

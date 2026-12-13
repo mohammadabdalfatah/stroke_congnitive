@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+
 import '../../services/app_state.dart';
 import '../login/login_page.dart';
-import '../chat/chat_page.dart';
 import 'doctor_report_page.dart';
 import 'cognitive_profile_page.dart';
 import 'doctor_plan_page.dart';
 import 'personal_info_page.dart';
 import 'settings_page.dart';
+import 'contact_clinician_page.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -19,9 +20,7 @@ class ProfilePage extends StatelessWidget {
         final state = AppState.instance;
 
         return Scaffold(
-          appBar: AppBar(
-            title: Text(state.tr('حسابي', 'My Profile')),
-          ),
+          appBar: AppBar(title: Text(state.tr('حسابي', 'My Profile'))),
           body: SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(
@@ -35,14 +34,17 @@ class ProfilePage extends StatelessWidget {
                 Text(
                   state.patientName,
                   style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF123B66)),
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF123B66),
+                  ),
                 ),
                 Text(
                   '${state.tr("كود المريض:", "Patient ID:")} ${state.patientId}',
-                  style:
-                      const TextStyle(fontSize: 18, color: Color(0xFF526577)),
+                  style: const TextStyle(
+                    fontSize: 18,
+                    color: Color(0xFF526577),
+                  ),
                 ),
                 const SizedBox(height: 35),
 
@@ -50,83 +52,90 @@ class ProfilePage extends StatelessWidget {
                 _profileOption(
                   icon: Icons.person_outline,
                   title: state.tr('الملف الشخصي', 'Personal Profile'),
-                  subtitle: state.tr('بياناتك الشخصية والطبية ومعلومات الطوارئ',
-                      'Personal, medical & emergency info'),
+                  subtitle: state.tr(
+                    'بياناتك الشخصية والطبية ومعلومات الطوارئ',
+                    'Personal, medical & emergency info',
+                  ),
                   color: const Color(0xFF123B66),
                   onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const PersonalInfoPage())),
+                    context,
+                    MaterialPageRoute(builder: (_) => const PersonalInfoPage()),
+                  ),
                 ),
                 _profileOption(
                   icon: Icons.medical_information_outlined,
                   title: state.tr(
-                      'خطة الطبيب والتمارين', 'Doctor Plan & Exercises'),
-                  subtitle: state.tr('التمارين والملاحظات التي أضافها طبيبك',
-                      'Exercises and notes from your doctor'),
+                    'خطة الطبيب والتمارين',
+                    'Doctor Plan & Exercises',
+                  ),
+                  subtitle: state.tr(
+                    'التمارين والملاحظات التي أضافها طبيبك',
+                    'Exercises and notes from your doctor',
+                  ),
                   color: const Color(0xFF159A9C),
                   onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const DoctorPlanPage())),
+                    context,
+                    MaterialPageRoute(builder: (_) => const DoctorPlanPage()),
+                  ),
                 ),
                 _profileOption(
-                  icon: Icons.chat_bubble_outline,
-                  title: state.tr('المحادثة مع الطبيب', 'Chat with Doctor'),
+                  icon: Icons.support_agent_rounded,
+                  title:
+                      state.tr('التواصل مع المعالج', 'Contact the clinician'),
                   subtitle: state.tr(
-                    state.patientUnreadCount > 0
-                        ? 'لديك ${state.patientUnreadCount} رسالة جديدة'
-                        : 'تواصل مع طبيبك المتابع',
-                    state.patientUnreadCount > 0
-                        ? 'You have ${state.patientUnreadCount} new message(s)'
-                        : 'Talk to your treating doctor',
+                    'إرسال استفسار أو طلب موعد متابعة',
+                    'Send a question or request a follow-up appointment',
                   ),
-                  color: Colors.purple,
-                  onTap: () {
-                    final patient = state.activeUser;
-                    if (patient == null) return;
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => ChatPage(
-                          patientEmail: patient.email,
-                          asDoctor: false,
-                        ),
-                      ),
-                    );
-                  },
+                  color: const Color(0xFF0B8A8E),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (_) => const ContactClinicianPage()),
+                  ),
                 ),
                 _profileOption(
                   icon: Icons.assignment_outlined,
                   title: state.tr(
-                      'التقرير الطبي الرسمي', 'Official Medical Report'),
-                  subtitle: state.tr('عرض التقرير للمشاركة مع الطبيب',
-                      'View report to share with doctor'),
+                    'التقرير الطبي الرسمي',
+                    'Official Medical Report',
+                  ),
+                  subtitle: state.tr(
+                    'عرض التقرير للمشاركة مع الطبيب',
+                    'View report to share with doctor',
+                  ),
                   color: Colors.blue,
                   onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const DoctorReportPage())),
+                    context,
+                    MaterialPageRoute(builder: (_) => const DoctorReportPage()),
+                  ),
                 ),
                 _profileOption(
                   icon: Icons.psychology_outlined,
                   title: state.tr('ملفي المعرفي', 'Cognitive Profile'),
-                  subtitle: state.tr('تحليل مفصل لنقاط القوة والضعف',
-                      'Detailed analysis of skills'),
+                  subtitle: state.tr(
+                    'تحليل مفصل لنقاط القوة والضعف',
+                    'Detailed analysis of skills',
+                  ),
                   color: const Color(0xFF159A9C),
                   onTap: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const CognitiveProfilePage())),
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const CognitiveProfilePage(),
+                    ),
+                  ),
                 ),
                 _profileOption(
                   icon: Icons.settings_outlined,
                   title: state.tr('الإعدادات', 'Settings'),
-                  subtitle: state.tr('اللغة والتنبيهات والوضع الليلي',
-                      'Language, alerts & dark mode'),
+                  subtitle: state.tr(
+                    'اللغة والتنبيهات والوضع الليلي',
+                    'Language, alerts & dark mode',
+                  ),
                   color: Colors.grey,
-                  onTap: () => Navigator.push(context,
-                      MaterialPageRoute(builder: (_) => const SettingsPage())),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const SettingsPage()),
+                  ),
                 ),
                 const SizedBox(height: 30),
 
@@ -143,13 +152,15 @@ class ProfilePage extends StatelessWidget {
                       );
                     },
                     icon: const Icon(Icons.logout, color: Colors.red),
-                    label: Text(state.tr('تسجيل الخروج', 'Logout'),
-                        style:
-                            const TextStyle(color: Colors.red, fontSize: 20)),
+                    label: Text(
+                      state.tr('تسجيل الخروج', 'Logout'),
+                      style: const TextStyle(color: Colors.red, fontSize: 20),
+                    ),
                     style: OutlinedButton.styleFrom(
                       side: const BorderSide(color: Colors.red),
                       shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(15)),
+                        borderRadius: BorderRadius.circular(15),
+                      ),
                     ),
                   ),
                 ),
@@ -177,11 +188,15 @@ class ProfilePage extends StatelessWidget {
         leading: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-              color: color.withOpacity(0.1), shape: BoxShape.circle),
+            color: color.withOpacity(0.1),
+            shape: BoxShape.circle,
+          ),
           child: Icon(icon, color: color, size: 28),
         ),
-        title: Text(title,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+        title: Text(
+          title,
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        ),
         subtitle: Text(subtitle, style: const TextStyle(fontSize: 15)),
         trailing: const Icon(Icons.arrow_forward_ios, size: 18),
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../services/app_state.dart';
 
 class CognitiveProfilePage extends StatelessWidget {
@@ -15,7 +16,7 @@ class CognitiveProfilePage extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: Text(
-              state.tr('تحليل الذكاء الاصطناعي', 'AI Cognitive Analysis'),
+              state.tr('ملف أداء التمارين', 'Exercise Performance Profile'),
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
             ),
           ),
@@ -23,29 +24,39 @@ class CognitiveProfilePage extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(22),
               children: [
-                // 1. بطاقة مستوى الصعوبة التكيفي (AI Adaptive Level)
+                // Clinician-approved training level.
                 _buildAILevelCard(state),
                 const SizedBox(height: 25),
 
                 // 2. مضلع القدرات المعرفية (Cognitive Radar Map)
                 _buildRadarCard(state),
                 const SizedBox(height: 30),
-                
-                // 3. محرك التوصيات (AI Recommendation Engine)
+
+                // Domains with lower exercise scores are shown for review.
                 _buildInsightCard(
-                  title: state.tr('توصيات AI المخصصة', 'AI Personalized Plan'),
+                  title: state.tr(
+                    'مجالات لمراجعتها مع المعالج',
+                    'Domains to review with your therapist',
+                  ),
                   icon: Icons.auto_awesome,
                   color: Colors.purple,
-                  content: recommendations.map((domain) => 
-                    state.tr('تحتاج لتركيز أكبر على: $domain (بناءً على تحليل الأداء)', 
-                             'Focus more on: $domain (Based on performance analysis)')
-                  ).toList(),
+                  content: recommendations
+                      .map(
+                        (domain) => state.tr(
+                          'كانت نتائج التمارين أقل في مجال: $domain',
+                          'Exercise scores were lower in: $domain',
+                        ),
+                      )
+                      .toList(),
                 ),
                 const SizedBox(height: 20),
 
                 // 4. نقاط القوة المكتشفة (AI Insight)
                 _buildInsightCard(
-                  title: state.tr('نقاط القوة (AI Insight)', 'Detected Strengths'),
+                  title: state.tr(
+                    'نتائج مرتفعة في بعض المجالات',
+                    'Detected Strengths',
+                  ),
                   icon: Icons.star_rounded,
                   color: Colors.green,
                   content: _generateAIStrengths(state),
@@ -67,7 +78,11 @@ class CognitiveProfilePage extends StatelessWidget {
                       Expanded(
                         child: Text(
                           state.clinicalDisclaimer,
-                          style: const TextStyle(fontSize: 14, color: Colors.grey, fontStyle: FontStyle.italic),
+                          style: const TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey,
+                            fontStyle: FontStyle.italic,
+                          ),
                         ),
                       ),
                     ],
@@ -92,7 +107,12 @@ class CognitiveProfilePage extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [BoxShadow(color: const Color(0xFF159A9C).withOpacity(0.3), blurRadius: 12)],
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF159A9C).withOpacity(0.3),
+            blurRadius: 12,
+          ),
+        ],
       ),
       child: Row(
         children: [
@@ -103,24 +123,37 @@ class CognitiveProfilePage extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  state.tr('مستواك المعرفي التكيفي', 'Adaptive Cognitive Level'),
+                  state.tr(
+                    'المستوى التدريبي الذي اعتمده المعالج',
+                    'Therapist-approved training level',
+                  ),
                   style: const TextStyle(color: Colors.white70, fontSize: 16),
                 ),
                 Text(
                   '${state.tr("المستوى", "Level")} ${state.userLevel}',
-                  style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ],
             ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(10)),
-            child: Text(
-              state.tr('AI نشط', 'AI Active'),
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+            decoration: BoxDecoration(
+              color: Colors.white24,
+              borderRadius: BorderRadius.circular(10),
             ),
-          )
+            child: Text(
+              state.tr('خطة المعالج', 'Therapist plan'),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -132,13 +165,19 @@ class CognitiveProfilePage extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 15)],
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 15),
+        ],
       ),
       child: Column(
         children: [
           Text(
             state.tr('خريطة القدرات المعرفية', 'Cognitive Abilities Map'),
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF123B66),
+            ),
           ),
           const SizedBox(height: 25),
           SizedBox(
@@ -146,13 +185,41 @@ class CognitiveProfilePage extends StatelessWidget {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                Icon(Icons.hexagon_outlined, size: 180, color: Colors.grey.shade200),
-                Icon(Icons.hub, size: 120, color: const Color(0xFF159A9C).withOpacity(0.2)),
-                _positionSkill(state.tr('الذاكرة', 'Mem'), state.memoryScore, Alignment.topCenter),
-                _positionSkill(state.tr('الانتباه', 'Att'), state.attentionScore, Alignment.topRight),
-                _positionSkill(state.tr('السرعة', 'Spd'), state.reactionScore, Alignment.bottomRight),
-                _positionSkill(state.tr('الحل', 'Slv'), state.problemSolvingScore, Alignment.bottomLeft),
-                _positionSkill(state.tr('الإدراك', 'Vis'), state.visualScore, Alignment.topLeft),
+                Icon(
+                  Icons.hexagon_outlined,
+                  size: 180,
+                  color: Colors.grey.shade200,
+                ),
+                Icon(
+                  Icons.hub,
+                  size: 120,
+                  color: const Color(0xFF159A9C).withOpacity(0.2),
+                ),
+                _positionSkill(
+                  state.tr('الذاكرة', 'Mem'),
+                  state.memoryScore,
+                  Alignment.topCenter,
+                ),
+                _positionSkill(
+                  state.tr('الانتباه', 'Att'),
+                  state.attentionScore,
+                  Alignment.topRight,
+                ),
+                _positionSkill(
+                  state.tr('السرعة', 'Spd'),
+                  state.reactionScore,
+                  Alignment.bottomRight,
+                ),
+                _positionSkill(
+                  state.tr('الحل', 'Slv'),
+                  state.problemSolvingScore,
+                  Alignment.bottomLeft,
+                ),
+                _positionSkill(
+                  state.tr('الإدراك', 'Vis'),
+                  state.visualScore,
+                  Alignment.topLeft,
+                ),
               ],
             ),
           ),
@@ -167,14 +234,33 @@ class CognitiveProfilePage extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('$score%', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF159A9C), fontSize: 16)),
-          Text(label, style: const TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.bold)),
+          Text(
+            '$score%',
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF159A9C),
+              fontSize: 16,
+            ),
+          ),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: Colors.grey,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildInsightCard({required String title, required IconData icon, required Color color, required List<String> content}) {
+  Widget _buildInsightCard({
+    required String title,
+    required IconData icon,
+    required Color color,
+    required List<String> content,
+  }) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -189,25 +275,54 @@ class CognitiveProfilePage extends StatelessWidget {
             children: [
               Icon(icon, color: color, size: 28),
               const SizedBox(width: 12),
-              Expanded(
-                child: Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 15),
           if (content.isEmpty)
-            Text(AppState.instance.tr('جاري تحليل البيانات...', 'Analyzing data...'), style: const TextStyle(fontSize: 16, color: Colors.grey))
-          else
-            ...content.map((text) => Padding(
-              padding: const EdgeInsets.only(bottom: 10.0),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('• ', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color)),
-                  Expanded(child: Text(text, style: const TextStyle(fontSize: 18, height: 1.4, fontWeight: FontWeight.w500))),
-                ],
+            Text(
+              AppState.instance.tr(
+                'أكمل بعض التمارين لعرض ملخص الأداء.',
+                'Complete exercises to see a performance summary.',
               ),
-            )),
+              style: const TextStyle(fontSize: 16, color: Colors.grey),
+            )
+          else
+            ...content.map(
+              (text) => Padding(
+                padding: const EdgeInsets.only(bottom: 10.0),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '• ',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: color,
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        text,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          height: 1.4,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -215,10 +330,34 @@ class CognitiveProfilePage extends StatelessWidget {
 
   List<String> _generateAIStrengths(AppState state) {
     List<String> s = [];
-    if (state.memoryScore >= 75) s.add(state.tr('دقة ذاكرة بصرية استثنائية.', 'Exceptional visual memory accuracy.'));
-    if (state.visualScore >= 75) s.add(state.tr('قدرة عالية على تمييز الأنماط المعقدة.', 'High ability to recognize complex patterns.'));
-    if (state.reactionScore >= 75) s.add(state.tr('سرعة معالجة بيانات وسرعة رد فعل ممتازة.', 'High information processing speed.'));
-    if (s.isEmpty && state.completedExercisesCount > 0) s.add(state.tr('أداء مستقر في جميع المهارات المعرفية.', 'Stable performance across all cognitive skills.'));
+    if (state.memoryScore >= 75)
+      s.add(
+        state.tr(
+          'سجلت نتائج مرتفعة في تمارين الذاكرة.',
+          'You recorded strong scores in memory exercises.',
+        ),
+      );
+    if (state.visualScore >= 75)
+      s.add(
+        state.tr(
+          'سجلت نتائج مرتفعة في تمارين الإدراك البصري.',
+          'You recorded strong scores in visual perception exercises.',
+        ),
+      );
+    if (state.reactionScore >= 75)
+      s.add(
+        state.tr(
+          'سجلت نتائج مرتفعة في تمارين سرعة الاستجابة.',
+          'You recorded strong scores in reaction exercises.',
+        ),
+      );
+    if (s.isEmpty && state.completedExercisesCount > 0)
+      s.add(
+        state.tr(
+          'أداء مستقر في جميع المهارات المعرفية.',
+          'Stable performance across all cognitive skills.',
+        ),
+      );
     return s;
   }
 }

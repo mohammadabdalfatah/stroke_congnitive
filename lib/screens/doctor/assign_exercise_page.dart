@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
+
 import '../../services/app_state.dart';
-import '../chat/chat_page.dart';
 
 class AssignExercisePage extends StatefulWidget {
   final PatientUser patient;
@@ -117,23 +117,11 @@ class _AssignExercisePageState extends State<AssignExercisePage> {
                           Text(
                             widget.patient.patientCode,
                             style: const TextStyle(
-                                fontSize: 15, color: Colors.grey),
+                              fontSize: 15,
+                              color: Colors.grey,
+                            ),
                           ),
                         ],
-                      ),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.chat_bubble_outline,
-                          color: Color(0xFF159A9C)),
-                      tooltip: state.tr('مراسلة المريض', 'Message patient'),
-                      onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ChatPage(
-                            patientEmail: widget.patient.email,
-                            asDoctor: true,
-                          ),
-                        ),
                       ),
                     ),
                   ],
@@ -151,7 +139,6 @@ class _AssignExercisePageState extends State<AssignExercisePage> {
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 value: _domain,
-                isExpanded: true,
                 decoration: _inputDecoration(
                   state.tr('المجال المعرفي', 'Cognitive Domain'),
                   Icons.psychology_outlined,
@@ -160,8 +147,10 @@ class _AssignExercisePageState extends State<AssignExercisePage> {
                     .map(
                       (domain) => DropdownMenuItem(
                         value: domain,
-                        child:
-                            Text(domain, style: const TextStyle(fontSize: 18)),
+                        child: Text(
+                          domain,
+                          style: const TextStyle(fontSize: 18),
+                        ),
                       ),
                     )
                     .toList(),
@@ -188,12 +177,16 @@ class _AssignExercisePageState extends State<AssignExercisePage> {
                 style: const TextStyle(fontSize: 17),
                 decoration: _inputDecoration(
                   state.tr(
-                      'تعليمات التمرين للمريض', 'Instructions for the patient'),
+                    'تعليمات التمرين للمريض',
+                    'Instructions for the patient',
+                  ),
                   Icons.assignment_outlined,
                 ),
                 validator: (value) => value == null || value.trim().isEmpty
                     ? state.tr(
-                        'أدخل تعليمات التمرين', 'Enter exercise instructions')
+                        'أدخل تعليمات التمرين',
+                        'Enter exercise instructions',
+                      )
                     : null,
               ),
               const SizedBox(height: 16),
@@ -277,7 +270,10 @@ class _AssignExercisePageState extends State<AssignExercisePage> {
                 ),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                    fontSize: 14, color: Colors.grey, height: 1.4),
+                  fontSize: 14,
+                  color: Colors.grey,
+                  height: 1.4,
+                ),
               ),
             ],
           ),

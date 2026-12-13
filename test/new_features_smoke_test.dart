@@ -12,7 +12,12 @@ void main() {
   Future<PatientUser> preparePatient() async {
     final state = AppState.instance;
     final email = 'test_${DateTime.now().microsecondsSinceEpoch}@patient.app';
-    state.createAccount(name: 'مريض اختبار', email: email, password: '123456');
+    state.createAccount(
+      name: 'مريض اختبار',
+      email: email,
+      password: '123456',
+      patientCode: 'P-${DateTime.now().microsecondsSinceEpoch}',
+    );
     state.updatePatientProfile(
       fullName: 'مريض اختبار',
       phone: '0599000000',

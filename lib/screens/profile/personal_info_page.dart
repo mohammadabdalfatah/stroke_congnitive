@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
+
 import '../../services/app_state.dart';
 
 class PersonalInfoPage extends StatefulWidget {
@@ -20,6 +21,7 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
   late final TextEditingController _addressController;
   String _gender = 'ذكر';
   String _affectedSide = 'لا يوجد';
+  bool _saving = false;
 
   @override
   void initState() {
@@ -30,19 +32,25 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
     _ageController = TextEditingController(
       text: (patient?.age ?? 0) > 0 ? '${patient!.age}' : '',
     );
-    _strokeDateController =
-        TextEditingController(text: patient?.strokeDate ?? '');
-    _diagnosisController =
-        TextEditingController(text: patient?.diagnosis ?? '');
-    _emergencyController =
-        TextEditingController(text: patient?.emergencyContact ?? '');
+    _strokeDateController = TextEditingController(
+      text: patient?.strokeDate ?? '',
+    );
+    _diagnosisController = TextEditingController(
+      text: patient?.diagnosis ?? '',
+    );
+    _emergencyController = TextEditingController(
+      text: patient?.emergencyContact ?? '',
+    );
     _addressController = TextEditingController(text: patient?.address ?? '');
     if (patient != null) {
       if (patient.gender == 'أنثى' || patient.gender == 'ذكر') {
         _gender = patient.gender;
       }
-      if (const ['الجانب الأيسر', 'الجانب الأيمن', 'لا يوجد']
-          .contains(patient.affectedSide)) {
+      if (const [
+        'الجانب الأيسر',
+        'الجانب الأيمن',
+        'لا يوجد',
+      ].contains(patient.affectedSide)) {
         _affectedSide = patient.affectedSide;
       }
     }
@@ -60,11 +68,12 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     final state = AppState.instance;
     final age = int.tryParse(_ageController.text.trim()) ?? 0;
-    state.updatePatientProfile(
+    setState(() => _saving = true);
+    final synced = await state.updatePatientProfile(
       fullName: _nameController.text,
       phone: _phoneController.text,
       age: age,
@@ -75,16 +84,22 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
       emergencyContact: _emergencyController.text,
       address: _addressController.text,
     );
-
+    if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          state.tr('تم حفظ بياناتك بنجاح', 'Your profile has been saved'),
+          synced
+              ? state.tr('تم حفظ بياناتك ومزامنتها مع بوابة المعالج',
+                  'Your profile was saved and synced with the therapist portal')
+              : state.tr(
+                  'حُفظت البيانات على الجهاز، لكن تعذرت مزامنتها مع بوابة المعالج',
+                  'The profile was saved on this device but could not sync with the therapist portal'),
           style: const TextStyle(fontSize: 17),
         ),
-        backgroundColor: const Color(0xFF159A9C),
+        backgroundColor: synced ? const Color(0xFF159A9C) : Colors.deepOrange,
       ),
     );
+    if (mounted) setState(() => _saving = false);
   }
 
   Future<void> _pickStrokeDate() async {
@@ -172,7 +187,8 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
               ),
               const SizedBox(height: 24),
               _sectionTitle(
-                  state.tr('المعلومات الأساسية', 'Basic information')),
+                state.tr('المعلومات الأساسية', 'Basic information'),
+              ),
               const SizedBox(height: 10),
               TextFormField(
                 controller: _nameController,
@@ -236,7 +252,6 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       value: _gender,
-                      isExpanded: true,
                       decoration: _decoration(
                         state.tr('الجنس', 'Gender'),
                         Icons.wc_outlined,
@@ -245,8 +260,10 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                           .map(
                             (value) => DropdownMenuItem(
                               value: value,
-                              child: Text(value,
-                                  style: const TextStyle(fontSize: 17)),
+                              child: Text(
+                                value,
+                                style: const TextStyle(fontSize: 17),
+                              ),
                             ),
                           )
                           .toList(),
@@ -259,7 +276,8 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
               ),
               const SizedBox(height: 24),
               _sectionTitle(
-                  state.tr('المعلومات الطبية', 'Medical information')),
+                state.tr('المعلومات الطبية', 'Medical information'),
+              ),
               const SizedBox(height: 10),
               TextFormField(
                 controller: _strokeDateController,
@@ -270,8 +288,10 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                   state.tr('تاريخ الجلطة', 'Stroke date'),
                   Icons.event_outlined,
                 ).copyWith(
-                  suffixIcon: const Icon(Icons.calendar_month,
-                      color: Color(0xFF159A9C)),
+                  suffixIcon: const Icon(
+                    Icons.calendar_month,
+                    color: Color(0xFF159A9C),
+                  ),
                 ),
               ),
               const SizedBox(height: 14),
@@ -287,7 +307,6 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 value: _affectedSide,
-                isExpanded: true,
                 decoration: _decoration(
                   state.tr('الجانب المصاب', 'Affected side'),
                   Icons.accessibility_new,
@@ -296,8 +315,10 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
                     .map(
                       (value) => DropdownMenuItem(
                         value: value,
-                        child:
-                            Text(value, style: const TextStyle(fontSize: 17)),
+                        child: Text(
+                          value,
+                          style: const TextStyle(fontSize: 17),
+                        ),
                       ),
                     )
                     .toList(),
@@ -307,7 +328,8 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
               ),
               const SizedBox(height: 24),
               _sectionTitle(
-                  state.tr('معلومات التواصل والطوارئ', 'Contact & emergency')),
+                state.tr('معلومات التواصل والطوارئ', 'Contact & emergency'),
+              ),
               const SizedBox(height: 10),
               TextFormField(
                 controller: _emergencyController,
@@ -336,10 +358,13 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
               SizedBox(
                 height: 60,
                 child: ElevatedButton.icon(
-                  onPressed: _save,
+                  onPressed: _saving ? null : _save,
                   icon: const Icon(Icons.save_outlined, size: 25),
                   label: Text(
-                    state.tr('حفظ البيانات', 'Save Profile'),
+                    _saving
+                        ? state.tr(
+                            'جارٍ الحفظ والمزامنة…', 'Saving and syncing…')
+                        : state.tr('حفظ البيانات', 'Save Profile'),
                     style: const TextStyle(
                       fontSize: 21,
                       fontWeight: FontWeight.bold,
@@ -384,14 +409,12 @@ class _PersonalInfoPageState extends State<PersonalInfoPage> {
           ),
         ),
         const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF123B66),
-            ),
+        Text(
+          text,
+          style: const TextStyle(
+            fontSize: 19,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF123B66),
           ),
         ),
       ],

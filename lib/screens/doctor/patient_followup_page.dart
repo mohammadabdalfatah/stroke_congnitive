@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
+
 import '../../services/app_state.dart';
-import '../chat/chat_page.dart';
 import 'assign_exercise_page.dart';
+import 'assessment_review_page.dart';
 
 class PatientFollowupPage extends StatelessWidget {
   final String patientEmail;
@@ -20,7 +21,8 @@ class PatientFollowupPage extends StatelessWidget {
         if (patient == null) {
           return Scaffold(
             appBar: AppBar(
-                title: Text(state.tr('متابعة المريض', 'Patient Follow-up'))),
+              title: Text(state.tr('متابعة المريض', 'Patient Follow-up')),
+            ),
             body: Center(
               child: Text(
                 state.tr('لم يتم العثور على المريض', 'Patient not found'),
@@ -30,47 +32,12 @@ class PatientFollowupPage extends StatelessWidget {
           );
         }
 
-        final unread = state.doctorUnreadMessages(patient);
-
         return Scaffold(
           appBar: AppBar(
             title: Text(
               state.tr('متابعة المريض', 'Patient Follow-up'),
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
-            actions: [
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.chat_bubble_outline, size: 27),
-                    tooltip: state.tr('المحادثة', 'Chat'),
-                    onPressed: () => _openChat(context, patient),
-                  ),
-                  if (unread > 0)
-                    Positioned(
-                      right: 6,
-                      top: 6,
-                      child: Container(
-                        padding: const EdgeInsets.all(5),
-                        decoration: const BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Text(
-                          '$unread',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              const SizedBox(width: 6),
-            ],
           ),
           body: SafeArea(
             child: ListView(
@@ -78,19 +45,126 @@ class PatientFollowupPage extends StatelessWidget {
               children: [
                 _headerCard(context, state, patient),
                 const SizedBox(height: 16),
+                if (patient.assessmentStatus == 'pending_review') ...[
+                  _card(
+                    context,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          state.tr(
+                            'الاختبار الأولي بانتظار المراجعة',
+                            'Initial assessment needs review',
+                          ),
+                          style: const TextStyle(
+                            fontSize: 19,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF123B66),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        ...AppState.cognitiveDomains
+                            .take(5)
+                            .map(
+                              (domain) => Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 3,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        domain,
+                                        style: const TextStyle(fontSize: 16),
+                                      ),
+                                    ),
+                                    Text(
+                                      '${patient.baselineScores[domain] ?? 0}%',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          height: 52,
+                          child: ElevatedButton.icon(
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    AssessmentReviewPage(patient: patient),
+                              ),
+                            ),
+                            icon: const Icon(
+                              Icons.fact_check_outlined,
+                              color: Colors.white,
+                            ),
+                            label: Text(
+                              state.tr(
+                                'مراجعة النتائج وتحديد الخطة',
+                                'Review results and set plan',
+                              ),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF159A9C),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (patient.assessmentStatus == 'reviewed' &&
+                    patient.baselineScores.isNotEmpty) ...[
+                  _sectionHeader(
+                    state,
+                    state.tr(
+                      'نتائج التقييم الأولي',
+                      'Initial assessment results',
+                    ),
+                    Icons.fact_check_outlined,
+                  ),
+                  const SizedBox(height: 10),
+                  _card(
+                    context,
+                    child: Column(
+                      children: AppState.cognitiveDomains
+                          .map(
+                            (domain) => _domainRow(
+                              state,
+                              domain,
+                              patient.baselineScores[domain] ?? 0,
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                ],
                 Row(
                   children: [
                     Expanded(
                       child: SizedBox(
                         height: 54,
                         child: ElevatedButton.icon(
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  AssignExercisePage(patient: patient),
-                            ),
-                          ),
+                          onPressed: patient.assessmentStatus != 'reviewed'
+                              ? null
+                              : () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) =>
+                                        AssignExercisePage(patient: patient),
+                                  ),
+                                ),
                           icon: const Icon(Icons.add_task, size: 23),
                           label: Text(
                             state.tr('إضافة تمرين', 'Assign Exercise'),
@@ -102,33 +176,6 @@ class PatientFollowupPage extends StatelessWidget {
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(0xFF159A9C),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: SizedBox(
-                        height: 54,
-                        child: OutlinedButton.icon(
-                          onPressed: () => _openChat(context, patient),
-                          icon: const Icon(Icons.message_outlined, size: 22),
-                          label: Text(
-                            state.tr('مراسلة', 'Message'),
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF159A9C),
-                            ),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(
-                              color: Color(0xFF159A9C),
-                              width: 1.5,
-                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -151,11 +198,13 @@ class PatientFollowupPage extends StatelessWidget {
                   context,
                   child: Column(
                     children: AppState.cognitiveDomains
-                        .map((domain) => _domainRow(
-                              state,
-                              domain,
-                              state.patientDomainScore(patient, domain),
-                            ))
+                        .map(
+                          (domain) => _domainRow(
+                            state,
+                            domain,
+                            state.patientDomainScore(patient, domain),
+                          ),
+                        )
                         .toList(),
                   ),
                 ),
@@ -165,8 +214,10 @@ class PatientFollowupPage extends StatelessWidget {
                   state.tr('خطة الجلسات الأسبوعية', 'Weekly Session Plan'),
                   Icons.calendar_month_outlined,
                   trailing: IconButton(
-                    icon: const Icon(Icons.edit_calendar,
-                        color: Color(0xFF159A9C)),
+                    icon: const Icon(
+                      Icons.edit_calendar,
+                      color: Color(0xFF159A9C),
+                    ),
                     tooltip: state.tr('تعديل الأيام', 'Edit days'),
                     onPressed: () => _editSchedule(context, state, patient),
                   ),
@@ -200,8 +251,9 @@ class PatientFollowupPage extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color:
-                                active ? const Color(0xFF159A9C) : Colors.grey,
+                            color: active
+                                ? const Color(0xFF159A9C)
+                                : Colors.grey,
                           ),
                         ),
                       );
@@ -214,15 +266,20 @@ class PatientFollowupPage extends StatelessWidget {
                   state.tr('التمارين المعينة', 'Assigned Exercises'),
                   Icons.assignment_outlined,
                   trailing: IconButton(
-                    icon:
-                        const Icon(Icons.add_circle, color: Color(0xFF159A9C)),
-                    tooltip: state.tr('إضافة تمرين', 'Add exercise'),
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => AssignExercisePage(patient: patient),
-                      ),
+                    icon: const Icon(
+                      Icons.add_circle,
+                      color: Color(0xFF159A9C),
                     ),
+                    tooltip: state.tr('إضافة تمرين', 'Add exercise'),
+                    onPressed: patient.assessmentStatus != 'reviewed'
+                        ? null
+                        : () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  AssignExercisePage(patient: patient),
+                            ),
+                          ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -260,7 +317,9 @@ class PatientFollowupPage extends StatelessWidget {
                   _emptyCard(
                     context,
                     state.tr(
-                        'لا توجد ملاحظات طبية بعد.', 'No clinical notes yet.'),
+                      'لا توجد ملاحظات طبية بعد.',
+                      'No clinical notes yet.',
+                    ),
                     Icons.note_alt_outlined,
                   )
                 else
@@ -284,17 +343,11 @@ class PatientFollowupPage extends StatelessWidget {
     );
   }
 
-  void _openChat(BuildContext context, PatientUser patient) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) => ChatPage(patientEmail: patient.email, asDoctor: true),
-      ),
-    );
-  }
-
   Widget _headerCard(
-      BuildContext context, AppState state, PatientUser patient) {
+    BuildContext context,
+    AppState state,
+    PatientUser patient,
+  ) {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -341,8 +394,10 @@ class PatientFollowupPage extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       '${patient.patientCode} • ${patient.gender.isEmpty ? state.tr("غير محدد", "Not set") : patient.gender}${patient.age > 0 ? " • ${patient.age} ${state.tr("سنة", "yrs")}" : ""}',
-                      style:
-                          const TextStyle(fontSize: 14, color: Colors.white70),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Colors.white70,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -351,8 +406,10 @@ class PatientFollowupPage extends StatelessWidget {
                           : patient.diagnosis,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style:
-                          const TextStyle(fontSize: 14, color: Colors.white70),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Colors.white70,
+                      ),
                     ),
                   ],
                 ),
@@ -409,8 +466,11 @@ class PatientFollowupPage extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.event_available,
-                      color: Colors.white, size: 22),
+                  const Icon(
+                    Icons.event_available,
+                    color: Colors.white,
+                    size: 22,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -419,12 +479,16 @@ class PatientFollowupPage extends StatelessWidget {
                         Text(
                           state.tr('الموعد القادم', 'Next appointment'),
                           style: const TextStyle(
-                              fontSize: 12, color: Colors.white70),
+                            fontSize: 12,
+                            color: Colors.white70,
+                          ),
                         ),
                         Text(
                           patient.nextAppointment.isEmpty
-                              ? state.tr('غير محدد - اضغط للتحديد',
-                                  'Not set - tap to set')
+                              ? state.tr(
+                                  'غير محدد - اضغط للتحديد',
+                                  'Not set - tap to set',
+                                )
                               : patient.nextAppointment,
                           style: const TextStyle(
                             fontSize: 16,
@@ -451,8 +515,10 @@ class PatientFollowupPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label,
-              style: const TextStyle(fontSize: 12, color: Colors.white70)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 12, color: Colors.white70),
+          ),
           Text(
             value,
             maxLines: 1,
@@ -503,17 +569,14 @@ class PatientFollowupPage extends StatelessWidget {
       ),
     ];
 
-    return GridView.builder(
+    return GridView.count(
+      crossAxisCount: 2,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: items.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-        mainAxisExtent: 104,
-      ),
-      itemBuilder: (context, index) => items[index],
+      mainAxisSpacing: 10,
+      crossAxisSpacing: 10,
+      childAspectRatio: 2.15,
+      children: items,
     );
   }
 
@@ -619,7 +682,9 @@ class PatientFollowupPage extends StatelessWidget {
                 child: Text(
                   domain,
                   style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w600),
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
               Text(
@@ -673,10 +738,11 @@ class PatientFollowupPage extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 18,
-                backgroundColor: (exercise.isCompleted
-                        ? Colors.green
-                        : const Color(0xFF159A9C))
-                    .withOpacity(0.12),
+                backgroundColor:
+                    (exercise.isCompleted
+                            ? Colors.green
+                            : const Color(0xFF159A9C))
+                        .withOpacity(0.12),
                 child: Icon(
                   exercise.isCompleted ? Icons.check : Icons.assignment,
                   color: exercise.isCompleted
@@ -711,8 +777,11 @@ class PatientFollowupPage extends StatelessWidget {
                   visualDensity: VisualDensity.compact,
                 ),
               IconButton(
-                icon: const Icon(Icons.delete_outline,
-                    color: Colors.red, size: 21),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: Colors.red,
+                  size: 21,
+                ),
                 tooltip: state.tr('حذف', 'Delete'),
                 onPressed: () =>
                     _confirmDeleteExercise(context, state, patient, exercise),
@@ -726,8 +795,9 @@ class PatientFollowupPage extends StatelessWidget {
               value: exercise.progress,
               minHeight: 7,
               backgroundColor: Colors.grey.shade200,
-              color:
-                  exercise.isCompleted ? Colors.green : const Color(0xFF159A9C),
+              color: exercise.isCompleted
+                  ? Colors.green
+                  : const Color(0xFF159A9C),
             ),
           ),
           if (exercise.dueDate != null)
@@ -758,7 +828,10 @@ class PatientFollowupPage extends StatelessWidget {
           Text(
             note.text,
             style: const TextStyle(
-                fontSize: 15, height: 1.4, color: Color(0xFF78350F)),
+              fontSize: 15,
+              height: 1.4,
+              color: Color(0xFF78350F),
+            ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -771,7 +844,10 @@ class PatientFollowupPage extends StatelessWidget {
   }
 
   Widget _recentActivity(
-      BuildContext context, AppState state, PatientUser patient) {
+    BuildContext context,
+    AppState state,
+    PatientUser patient,
+  ) {
     final records = List<ExerciseRecord>.from(patient.history)
       ..sort((a, b) => b.completedAt.compareTo(a.completedAt));
     if (records.isEmpty) {
@@ -804,7 +880,9 @@ class PatientFollowupPage extends StatelessWidget {
                   child: Text(
                     record.domain,
                     style: const TextStyle(
-                        fontSize: 14, fontWeight: FontWeight.w600),
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 Text(
@@ -852,7 +930,10 @@ class PatientFollowupPage extends StatelessWidget {
   }
 
   void _editSchedule(
-      BuildContext context, AppState state, PatientUser patient) {
+    BuildContext context,
+    AppState state,
+    PatientUser patient,
+  ) {
     final draft = Map<String, bool>.from(patient.schedule);
     showModalBottomSheet<void>(
       context: context,
@@ -885,7 +966,9 @@ class PatientFollowupPage extends StatelessWidget {
                   Text(
                     state.tr('تعديل أيام الجلسات', 'Edit session days'),
                     style: const TextStyle(
-                        fontSize: 20, fontWeight: FontWeight.bold),
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 10),
                   ...draft.keys.map(
@@ -932,7 +1015,10 @@ class PatientFollowupPage extends StatelessWidget {
   }
 
   void _addNoteDialog(
-      BuildContext context, AppState state, PatientUser patient) {
+    BuildContext context,
+    AppState state,
+    PatientUser patient,
+  ) {
     final controller = TextEditingController();
     showDialog<void>(
       context: context,
@@ -948,7 +1034,9 @@ class PatientFollowupPage extends StatelessWidget {
           style: const TextStyle(fontSize: 16),
           decoration: InputDecoration(
             hintText: state.tr(
-                'اكتب ملاحظتك عن حالة المريض...', 'Write your note...'),
+              'اكتب ملاحظتك عن حالة المريض...',
+              'Write your note...',
+            ),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
@@ -963,7 +1051,8 @@ class PatientFollowupPage extends StatelessWidget {
               Navigator.pop(dialogContext);
             },
             style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF159A9C)),
+              backgroundColor: const Color(0xFF159A9C),
+            ),
             child: Text(state.tr('حفظ', 'Save')),
           ),
         ],

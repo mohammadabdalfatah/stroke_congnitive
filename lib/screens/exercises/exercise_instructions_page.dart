@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+
 import '../../services/app_state.dart';
-import '../../widgets/fill_scroll_view.dart';
 import 'memory_exercise_page.dart';
 import 'attention_exercise_page.dart';
 import 'reaction_exercise_page.dart';
@@ -70,12 +70,18 @@ class ExerciseInstructionsPage extends StatelessWidget {
 
   IconData _getIcon() {
     switch (domain) {
-      case 'اللغة': return Icons.translate;
-      case 'حل المشكلات': return Icons.extension;
-      case 'الإدراك البصري': return Icons.remove_red_eye;
-      case 'الانتباه': return Icons.center_focus_strong;
-      case 'سرعة الاستجابة': return Icons.bolt;
-      default: return Icons.psychology;
+      case 'اللغة':
+        return Icons.translate;
+      case 'حل المشكلات':
+        return Icons.extension;
+      case 'الإدراك البصري':
+        return Icons.remove_red_eye;
+      case 'الانتباه':
+        return Icons.center_focus_strong;
+      case 'سرعة الاستجابة':
+        return Icons.bolt;
+      default:
+        return Icons.psychology;
     }
   }
 
@@ -91,7 +97,7 @@ class ExerciseInstructionsPage extends StatelessWidget {
         ),
       ),
       body: SafeArea(
-        child: FillScrollView(
+        child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -100,7 +106,11 @@ class ExerciseInstructionsPage extends StatelessWidget {
               Text(
                 '${state.tr("تمرين", "Exercise")} $domain',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+                style: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF123B66),
+                ),
               ),
               const SizedBox(height: 30),
               Container(
@@ -108,9 +118,16 @@ class ExerciseInstructionsPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFF159A9C).withOpacity(0.3), width: 1.5),
+                  border: Border.all(
+                    color: const Color(0xFF159A9C).withOpacity(0.3),
+                    width: 1.5,
+                  ),
                   boxShadow: [
-                    BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 4)),
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.04),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
                   ],
                 ),
                 child: Column(
@@ -120,7 +137,12 @@ class ExerciseInstructionsPage extends StatelessWidget {
                     Text(
                       _getInstructions(state),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 22, height: 1.6, color: Color(0xFF526577), fontWeight: FontWeight.w500),
+                      style: const TextStyle(
+                        fontSize: 22,
+                        height: 1.6,
+                        color: Color(0xFF526577),
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ],
                 ),
@@ -137,13 +159,16 @@ class ExerciseInstructionsPage extends StatelessWidget {
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF159A9C),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      state.tr('فهمت، ابدأ الآن', 'Got it, Start Now'),
-                      style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+                  child: Text(
+                    state.tr('فهمت، ابدأ الآن', 'Got it, Start Now'),
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
                     ),
                   ),
                 ),

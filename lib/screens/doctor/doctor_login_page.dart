@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../services/app_state.dart';
 import '../../widgets/app_logo.dart';
 import 'doctor_home_page.dart';
@@ -11,10 +12,12 @@ class DoctorLoginPage extends StatefulWidget {
 }
 
 class _DoctorLoginPageState extends State<DoctorLoginPage> {
-  final _emailController =
-      TextEditingController(text: AppState.demoDoctorEmail);
-  final _passwordController =
-      TextEditingController(text: AppState.demoDoctorPassword);
+  final _emailController = TextEditingController(
+    text: AppState.demoDoctorEmail,
+  );
+  final _passwordController = TextEditingController(
+    text: AppState.demoDoctorPassword,
+  );
   bool _obscure = true;
 
   void _login() {
@@ -125,8 +128,10 @@ class _DoctorLoginPageState extends State<DoctorLoginPage> {
                     borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide.none,
                   ),
-                  contentPadding:
-                      const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 20,
+                    horizontal: 20,
+                  ),
                 ),
               ),
               const SizedBox(height: 18),
@@ -155,8 +160,10 @@ class _DoctorLoginPageState extends State<DoctorLoginPage> {
                     borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide.none,
                   ),
-                  contentPadding:
-                      const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 20,
+                    horizontal: 20,
+                  ),
                 ),
               ),
               const SizedBox(height: 26),
@@ -203,14 +210,12 @@ class _DoctorLoginPageState extends State<DoctorLoginPage> {
                           size: 22,
                         ),
                         const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            state.tr('حساب تجريبي', 'Demo account'),
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF123B66),
-                            ),
+                        Text(
+                          state.tr('حساب تجريبي', 'Demo account'),
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF123B66),
                           ),
                         ),
                       ],
@@ -231,10 +236,14 @@ class _DoctorLoginPageState extends State<DoctorLoginPage> {
               TextButton(
                 onPressed: () => Navigator.maybePop(context),
                 child: Text(
-                  state.tr('أنا مريض، العودة لتسجيل الدخول',
-                      'I am a patient, back to login'),
-                  style:
-                      const TextStyle(fontSize: 17, color: Color(0xFF159A9C)),
+                  state.tr(
+                    'أنا مريض، العودة لتسجيل الدخول',
+                    'I am a patient, back to login',
+                  ),
+                  style: const TextStyle(
+                    fontSize: 17,
+                    color: Color(0xFF159A9C),
+                  ),
                 ),
               ),
             ],

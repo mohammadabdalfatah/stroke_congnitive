@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math';
+
 import 'package:flutter/material.dart';
+
 import '../../services/app_state.dart';
 import 'session_progress_page.dart';
 
@@ -21,7 +23,10 @@ class _ReactionExercisePageState extends State<ReactionExercisePage> {
   void initState() {
     super.initState();
     stopwatch = Stopwatch();
-    info = AppState.instance.tr('ركّز... انتظر ظهور اللون الأخضر', 'Focus... wait for the Green color');
+    info = AppState.instance.tr(
+      'ركّز... انتظر ظهور اللون الأخضر',
+      'Focus... wait for the Green color',
+    );
 
     int delay = 2 + Random().nextInt(3);
     delayTimer = Timer(Duration(seconds: delay), () {
@@ -41,13 +46,17 @@ class _ReactionExercisePageState extends State<ReactionExercisePage> {
 
     int ms = stopwatch.elapsedMilliseconds;
     double sec = ms / 1000.0;
-    
+
     // درجة احترافية بناءً على سرعة الاستجابة السريرية
     int score;
-    if (ms < 500) score = 100;
-    else if (ms < 800) score = 85;
-    else if (ms < 1200) score = 70;
-    else score = 55;
+    if (ms < 500)
+      score = 100;
+    else if (ms < 800)
+      score = 85;
+    else if (ms < 1200)
+      score = 70;
+    else
+      score = 55;
 
     AppState.instance.logExerciseAttempt(
       exerciseId: 'reaction_${DateTime.now().millisecondsSinceEpoch}',
@@ -70,7 +79,11 @@ class _ReactionExercisePageState extends State<ReactionExercisePage> {
         title: Text(
           state.tr('استجابة ممتازة!', 'Great Reaction!'),
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF159A9C)),
+          style: const TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF159A9C),
+          ),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -93,18 +106,26 @@ class _ReactionExercisePageState extends State<ReactionExercisePage> {
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF159A9C),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                ),
               ),
               onPressed: () {
                 Navigator.pop(context);
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(builder: (_) => const SessionProgressPage()),
+                  MaterialPageRoute(
+                    builder: (_) => const SessionProgressPage(),
+                  ),
                 );
               },
               child: Text(
                 state.tr('متابعة الجلسة', 'Continue Session'),
-                style: const TextStyle(fontSize: 20, color: Colors.white, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 20,
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),
@@ -129,7 +150,7 @@ class _ReactionExercisePageState extends State<ReactionExercisePage> {
         title: Text(state.tr('تمرين سرعة الاستجابة', 'Reaction Speed')),
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: Padding(
           padding: const EdgeInsets.all(30),
           child: Column(
             children: [
@@ -137,21 +158,32 @@ class _ReactionExercisePageState extends State<ReactionExercisePage> {
               Text(
                 info,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF123B66)),
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF123B66),
+                ),
               ),
-              const SizedBox(height: 40),
+              const Spacer(),
               GestureDetector(
                 onTap: _tap,
                 child: Container(
-                  width: min(MediaQuery.sizeOf(context).width - 80, 250.0),
-                  height: min(MediaQuery.sizeOf(context).width - 80, 250.0),
+                  width: 250,
+                  height: 250,
                   decoration: BoxDecoration(
                     color: isReady ? Colors.green : Colors.grey.shade200,
                     shape: BoxShape.circle,
                     boxShadow: [
                       if (isReady)
-                        BoxShadow(color: Colors.green.withOpacity(0.4), blurRadius: 40, spreadRadius: 10),
-                      BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10),
+                        BoxShadow(
+                          color: Colors.green.withOpacity(0.4),
+                          blurRadius: 40,
+                          spreadRadius: 10,
+                        ),
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 10,
+                      ),
                     ],
                     border: Border.all(color: Colors.white, width: 8),
                   ),
@@ -164,11 +196,18 @@ class _ReactionExercisePageState extends State<ReactionExercisePage> {
                   ),
                 ),
               ),
-              const SizedBox(height: 40),
+              const Spacer(),
               Text(
-                state.tr('هذا التمرين يقيس سرعة معالجة الدماغ للمثيرات البصرية.', 'This drill measures brain processing speed of visual stimuli.'),
+                state.tr(
+                  'هذا التمرين يقيس سرعة معالجة الدماغ للمثيرات البصرية.',
+                  'This drill measures brain processing speed of visual stimuli.',
+                ),
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 18, color: Colors.grey, height: 1.4),
+                style: const TextStyle(
+                  fontSize: 18,
+                  color: Colors.grey,
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 20),
             ],

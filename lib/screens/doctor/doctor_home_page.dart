@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' as intl;
+
 import '../../services/app_state.dart';
-import 'doctor_chats_page.dart';
 import 'doctor_profile_page.dart';
 import 'patient_followup_page.dart';
 
@@ -29,12 +29,7 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
       animation: AppState.instance,
       builder: (context, _) {
         final state = AppState.instance;
-        final pages = [
-          _patientsTab(context, state),
-          const DoctorChatsPage(),
-          const DoctorProfilePage(),
-        ];
-        final unread = state.totalDoctorUnreadMessages;
+        final pages = [_patientsTab(context, state), const DoctorProfilePage()];
 
         return Scaffold(
           body: pages[_currentIndex],
@@ -51,36 +46,6 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
                 icon: const Icon(Icons.groups_outlined, size: 28),
                 activeIcon: const Icon(Icons.groups, size: 28),
                 label: state.tr('المرضى', 'Patients'),
-              ),
-              BottomNavigationBarItem(
-                icon: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    const Icon(Icons.forum_outlined, size: 28),
-                    if (unread > 0)
-                      Positioned(
-                        right: -8,
-                        top: -6,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(
-                            color: Colors.red,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Text(
-                            '$unread',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                activeIcon: const Icon(Icons.forum, size: 28),
-                label: state.tr('المحادثات', 'Messages'),
               ),
               BottomNavigationBarItem(
                 icon: const Icon(Icons.medical_services_outlined, size: 28),
@@ -102,10 +67,12 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
       (acc, patient) =>
           acc +
           patient.history
-              .where((record) =>
-                  record.completedAt.year == today.year &&
-                  record.completedAt.month == today.month &&
-                  record.completedAt.day == today.day)
+              .where(
+                (record) =>
+                    record.completedAt.year == today.year &&
+                    record.completedAt.month == today.month &&
+                    record.completedAt.day == today.day,
+              )
               .length,
     );
 
@@ -119,6 +86,9 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
       }).toList();
     }
     patients.sort((a, b) {
+      final aNeedsReview = a.assessmentStatus == 'pending_review';
+      final bNeedsReview = b.assessmentStatus == 'pending_review';
+      if (aNeedsReview != bNeedsReview) return aNeedsReview ? -1 : 1;
       final aLast = state.patientLastActivity(a);
       final bLast = state.patientLastActivity(b);
       if (aLast == null && bLast == null)
@@ -142,7 +112,9 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
                       Text(
                         state.tr('مرحباً،', 'Welcome,'),
                         style: const TextStyle(
-                            fontSize: 17, color: Color(0xFF526577)),
+                          fontSize: 17,
+                          color: Color(0xFF526577),
+                        ),
                       ),
                       Text(
                         doctor?.fullName ?? state.tr('الطبيب', 'Doctor'),
@@ -165,9 +137,9 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
                             doctor.fullName.replaceAll('د.', '').trim().isEmpty)
                         ? 'ط'
                         : doctor.fullName
-                            .replaceAll('د.', '')
-                            .trim()
-                            .substring(0, 1),
+                              .replaceAll('د.', '')
+                              .trim()
+                              .substring(0, 1),
                     style: const TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.bold,
@@ -193,9 +165,9 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
                 Expanded(
                   child: _summaryCard(
                     context,
-                    state.tr('رسائل جديدة', 'New messages'),
-                    '${totalUnread(state)}',
-                    Icons.mark_chat_unread,
+                    state.tr('تقييمات للمراجعة', 'Reviews due'),
+                    '${state.patients.where((p) => p.assessmentStatus == 'pending_review').length}',
+                    Icons.fact_check_outlined,
                     Colors.orange,
                   ),
                 ),
@@ -217,8 +189,10 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
               onChanged: (value) => setState(() => _query = value),
               style: const TextStyle(fontSize: 17),
               decoration: InputDecoration(
-                hintText: state.tr('ابحث باسم المريض أو الكود...',
-                    'Search by name or code...'),
+                hintText: state.tr(
+                  'ابحث باسم المريض أو الكود...',
+                  'Search by name or code...',
+                ),
                 hintStyle: const TextStyle(fontSize: 15),
                 prefixIcon: const Icon(Icons.search, color: Color(0xFF159A9C)),
                 suffixIcon: _query.isEmpty
@@ -242,19 +216,15 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
             const SizedBox(height: 18),
             Row(
               children: [
-                Expanded(
-                  child: Text(
-                    state.tr('قائمة المرضى', 'Patients List'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF123B66),
-                    ),
+                Text(
+                  state.tr('قائمة المرضى', 'Patients List'),
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF123B66),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const Spacer(),
                 Text(
                   '${patients.length}',
                   style: const TextStyle(fontSize: 16, color: Colors.grey),
@@ -265,16 +235,15 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
             if (patients.isEmpty)
               _emptyState(context, state)
             else
-              ...patients
-                  .map((patient) => _patientCard(context, state, patient)),
+              ...patients.map(
+                (patient) => _patientCard(context, state, patient),
+              ),
             const SizedBox(height: 20),
           ],
         ),
       ),
     );
   }
-
-  int totalUnread(AppState state) => state.totalDoctorUnreadMessages;
 
   Widget _summaryCard(
     BuildContext context,
@@ -315,23 +284,20 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
   }
 
   Widget _patientCard(
-      BuildContext context, AppState state, PatientUser patient) {
+    BuildContext context,
+    AppState state,
+    PatientUser patient,
+  ) {
     final average = state.patientAverage(patient);
     final adherence = state.patientAdherence(patient);
     final lastActivity = state.patientLastActivity(patient);
-    final unread = state.doctorUnreadMessages(patient);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: unread > 0
-              ? const Color(0xFF159A9C).withOpacity(0.5)
-              : Colors.grey.shade200,
-          width: unread > 0 ? 1.5 : 1,
-        ),
+        border: Border.all(color: Colors.grey.shade200),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.03),
@@ -359,8 +325,8 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
                     children: [
                       CircleAvatar(
                         radius: 28,
-                        backgroundColor:
-                            const Color(0xFF159A9C).withOpacity(0.12),
+                        backgroundColor: const Color(0xFF159A9C)
+                            .withOpacity(0.12),
                         child: Text(
                           patient.fullName.isEmpty
                               ? 'م'
@@ -372,26 +338,6 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
                           ),
                         ),
                       ),
-                      if (unread > 0)
-                        Positioned(
-                          right: -6,
-                          top: -6,
-                          child: Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: const BoxDecoration(
-                              color: Colors.red,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Text(
-                              '$unread',
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 10,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
                     ],
                   ),
                   const SizedBox(width: 12),
@@ -411,16 +357,55 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
                         const SizedBox(height: 3),
                         Text(
                           '${patient.patientCode} • ${patient.age > 0 ? "${patient.age} ${state.tr("سنة", "yrs")}" : state.tr("العمر غير محدد", "Age not set")}',
-                          style:
-                              const TextStyle(fontSize: 12, color: Colors.grey),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.arrow_forward_ios,
-                      size: 16, color: Colors.grey),
+                  const Icon(
+                    Icons.arrow_forward_ios,
+                    size: 16,
+                    color: Colors.grey,
+                  ),
                 ],
               ),
+              if (patient.assessmentStatus == 'pending_review')
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(top: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF6E5),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(
+                        Icons.pending_actions,
+                        size: 18,
+                        color: Color(0xFFB66A00),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        state.tr(
+                          'الاختبار الأولي بانتظار المراجعة',
+                          'Initial assessment awaiting review',
+                        ),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF8A5200),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 12),
               Row(
                 children: [
@@ -459,8 +444,8 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
                   color: average >= 75
                       ? Colors.green
                       : (average >= 50
-                          ? const Color(0xFF159A9C)
-                          : Colors.orange),
+                            ? const Color(0xFF159A9C)
+                            : Colors.orange),
                 ),
               ),
             ],
@@ -479,12 +464,12 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-              fontSize: 15, fontWeight: FontWeight.bold, color: color),
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+            color: color,
+          ),
         ),
-        Text(
-          label,
-          style: const TextStyle(fontSize: 10, color: Colors.grey),
-        ),
+        Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey)),
       ],
     );
   }
@@ -504,7 +489,9 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
           Text(
             _query.isEmpty
                 ? state.tr(
-                    'لا يوجد مرضى مسجلون بعد', 'No registered patients yet')
+                    'لا يوجد مرضى مسجلون بعد',
+                    'No registered patients yet',
+                  )
                 : state.tr('لا توجد نتائج مطابقة', 'No matching results'),
             style: const TextStyle(fontSize: 17, color: Colors.grey),
           ),
@@ -517,7 +504,10 @@ class _DoctorHomePageState extends State<DoctorHomePage> {
               ),
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  fontSize: 13, color: Colors.grey, height: 1.4),
+                fontSize: 13,
+                color: Colors.grey,
+                height: 1.4,
+              ),
             ),
           ],
         ],

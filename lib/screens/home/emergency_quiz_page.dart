@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+
 import '../../services/app_state.dart';
-import '../../widgets/fill_scroll_view.dart';
 
 class EmergencyQuizPage extends StatefulWidget {
   const EmergencyQuizPage({super.key});
@@ -60,7 +60,9 @@ class _EmergencyQuizPageState extends State<EmergencyQuizPage> {
 
   void _sendReportToDoctor() {
     // محاكاة إرسال التقرير الفوري للطبيب عبر الـ API
-    print('URGENT: Sending emergency report to doctor for ${AppState.instance.patientName}...');
+    print(
+      'URGENT: Sending emergency report to doctor for ${AppState.instance.patientName}...',
+    );
   }
 
   void _showEmergencyDialog() {
@@ -68,17 +70,18 @@ class _EmergencyQuizPageState extends State<EmergencyQuizPage> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        scrollable: true,
         backgroundColor: Colors.red[50],
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
             const Icon(Icons.report_problem, color: Colors.red, size: 30),
             const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                AppState.instance.tr('تنبيه خطير!', 'Emergency Alert!'),
-                style: const TextStyle(color: Colors.red, fontSize: 26, fontWeight: FontWeight.bold),
+            Text(
+              AppState.instance.tr('تنبيه خطير!', 'Emergency Alert!'),
+              style: const TextStyle(
+                color: Colors.red,
+                fontSize: 26,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ],
@@ -88,7 +91,11 @@ class _EmergencyQuizPageState extends State<EmergencyQuizPage> {
             'بناءً على إجاباتك، تظهر عليك أعراض قد تشير إلى جلطة دماغية. يرجى التوجه إلى أقرب مستشفى فوراً أو الاتصال بالإسعاف.',
             'Based on your answers, you have symptoms of a stroke. Please go to the hospital immediately or call emergency services.',
           ),
-          style: const TextStyle(fontSize: 22, height: 1.5, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            fontSize: 22,
+            height: 1.5,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         actions: [
           SizedBox(
@@ -96,8 +103,17 @@ class _EmergencyQuizPageState extends State<EmergencyQuizPage> {
             height: 60,
             child: ElevatedButton(
               onPressed: () => Navigator.pop(context),
-              style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
-              child: Text(AppState.instance.tr('فهمت، سأذهب فوراً', 'I understand, going now'), style: const TextStyle(fontSize: 20)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.red,
+                foregroundColor: Colors.white,
+              ),
+              child: Text(
+                AppState.instance.tr(
+                  'فهمت، سأذهب فوراً',
+                  'I understand, going now',
+                ),
+                style: const TextStyle(fontSize: 20),
+              ),
             ),
           ),
         ],
@@ -109,9 +125,10 @@ class _EmergencyQuizPageState extends State<EmergencyQuizPage> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        scrollable: true,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text(AppState.instance.tr('لا توجد أعراض حرجة', 'No Critical Symptoms')),
+        title: Text(
+          AppState.instance.tr('لا توجد أعراض حرجة', 'No Critical Symptoms'),
+        ),
         content: Text(
           AppState.instance.tr(
             'لم تظهر عليك أعراض الجلطة الشائعة حالياً. ومع ذلك، إذا شعرت بأي تعب مفاجئ مستقبلاً، لا تتردد في استخدام هذا التقييم أو التواصل مع طبيبك.',
@@ -122,7 +139,10 @@ class _EmergencyQuizPageState extends State<EmergencyQuizPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text(AppState.instance.tr('إغلاق', 'Close'), style: const TextStyle(fontSize: 18)),
+            child: Text(
+              AppState.instance.tr('إغلاق', 'Close'),
+              style: const TextStyle(fontSize: 18),
+            ),
           ),
         ],
       ),
@@ -132,7 +152,9 @@ class _EmergencyQuizPageState extends State<EmergencyQuizPage> {
   @override
   Widget build(BuildContext context) {
     final state = AppState.instance;
-    final questions = state.locale.languageCode == 'ar' ? _questionsAr : _questionsEn;
+    final questions = state.locale.languageCode == 'ar'
+        ? _questionsAr
+        : _questionsEn;
 
     return Scaffold(
       appBar: AppBar(
@@ -153,7 +175,7 @@ class _EmergencyQuizPageState extends State<EmergencyQuizPage> {
         onPageChanged: (page) => setState(() => _currentPage = page),
         itemCount: questions.length,
         itemBuilder: (context, index) {
-          return FillScrollView(
+          return Padding(
             padding: const EdgeInsets.all(30),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -163,18 +185,32 @@ class _EmergencyQuizPageState extends State<EmergencyQuizPage> {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
-                    boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)],
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.05),
+                        blurRadius: 10,
+                      ),
+                    ],
                   ),
                   child: Text(
                     '${index + 1}',
-                    style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: Color(0xFF159A9C)),
+                    style: const TextStyle(
+                      fontSize: 40,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF159A9C),
+                    ),
                   ),
                 ),
                 const SizedBox(height: 40),
                 Text(
                   questions[index],
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF123B66), height: 1.4),
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF123B66),
+                    height: 1.4,
+                  ),
                 ),
                 const SizedBox(height: 60),
                 Row(
@@ -187,9 +223,17 @@ class _EmergencyQuizPageState extends State<EmergencyQuizPage> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.red[400],
                             foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
                           ),
-                          child: Text(state.tr('نعم', 'Yes'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                          child: Text(
+                            state.tr('نعم', 'Yes'),
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -202,9 +246,17 @@ class _EmergencyQuizPageState extends State<EmergencyQuizPage> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.green[400],
                             foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(15),
+                            ),
                           ),
-                          child: Text(state.tr('لا', 'No'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                          child: Text(
+                            state.tr('لا', 'No'),
+                            style: const TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
                       ),
                     ),
