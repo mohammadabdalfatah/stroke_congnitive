@@ -466,8 +466,6 @@ class PatientUser {
 class AppState extends ChangeNotifier {
   static final AppState instance = AppState();
 
-  static const String demoDoctorEmail = 'doctor@rehab.app';
-  static const String demoDoctorPassword = '123456';
   String? _pendingAssignedExerciseSlug;
 
   void setPendingAssignedExercise(String slug) {
@@ -502,16 +500,7 @@ class AppState extends ChangeNotifier {
   /// الحساب الحقيقي القادم من الخادم (نفس حساب الويب).
   AuthAccount? remoteAccount;
 
-  Map<String, DoctorUser> _registeredDoctors = {
-    demoDoctorEmail: DoctorUser(
-      fullName: 'د. سارة العلي',
-      email: demoDoctorEmail,
-      password: demoDoctorPassword,
-      specialty: 'أخصائية التأهيل المعرفي',
-      hospital: 'مركز الأمل للتأهيل العصبي',
-      phone: '0599000000',
-    ),
-  };
+  Map<String, DoctorUser> _registeredDoctors = {};
 
   bool get isLoggedIn => activeUser != null;
   bool get isDoctorLoggedIn => activeDoctor != null;
@@ -613,28 +602,23 @@ class AppState extends ChangeNotifier {
         _registeredPatients = decoded.map(
           (key, value) => MapEntry(key, PatientUser.fromJson(value)),
         );
-      } else {
-        // بيانات تجريبية عند أول تشغيل لتسهيل معاينة لوحة الطبيب
-        _registeredPatients = _seedDemoPatients();
-        await _saveData();
       }
     } catch (e) {
       debugPrint('Error loading patients: $e');
-      _registeredPatients = _seedDemoPatients();
+      _registeredPatients = {};
     }
 
-    try {
-      final data = await platform_storage.read('doctors_data_v1.json');
-      if (data != null) {
-        final decoded = json.decode(data) as Map<String, dynamic>;
-        _registeredDoctors.addAll(
-          decoded.map(
-            (key, value) => MapEntry(key, DoctorUser.fromJson(value)),
-          ),
-        );
-      }
-    } catch (e) {
-      debugPrint('Error loading doctors: $e');
+    // إزالة أي بصمات تجريبية قديمة محفوظة على الجهاز من الإصدارات السابقة.
+    final beforePurge = _registeredPatients.length;
+    _registeredPatients.removeWhere(
+      (key, value) =>
+          key == 'demo@patient.app' ||
+          key == 'samar@patient.app' ||
+          value.patientCode == 'P-1001' ||
+          value.patientCode == 'P-1002',
+    );
+    if (_registeredPatients.length != beforePurge) {
+      await _saveData();
     }
 
     notifyListeners();
@@ -1479,233 +1463,4 @@ class AppState extends ChangeNotifier {
       todayRecords.any((r) => r.domain == d);
 
   String tr(String ar, String en) => isArabic ? ar : en;
-
-  // ===================== بيانات تجريبية =====================
-
-  Map<String, PatientUser> _seedDemoPatients() {
-    final now = DateTime.now();
-    final first = PatientUser(
-      fullName: 'أحمد محمد',
-      email: 'demo@patient.app',
-      password: '123456',
-      patientCode: 'P-1001',
-      currentLevel: 2,
-      assessmentStatus: 'reviewed',
-      baselineScores: {
-        'الذاكرة': 72,
-        'الانتباه': 84,
-        'سرعة الاستجابة': 65,
-        'حل المشكلات': 70,
-        'الإدراك البصري': 88,
-      },
-      baselineAssessedAt: now.subtract(const Duration(days: 30)),
-      clinicianPlanNote: 'خطة تجريبية للعرض.',
-      phone: '0599123456',
-      age: 58,
-      gender: 'ذكر',
-      strokeDate: '2025/08/10',
-      diagnosis: 'جلطة دماغية إقفارية',
-      affectedSide: 'الجانب الأيسر',
-      emergencyContact: 'سارة محمد - 0598765432',
-      address: 'غزة - الرمال',
-      nextAppointment: '2026/12/10 10:00',
-      doctorName: 'د. سارة العلي',
-      schedule: {
-        'الأحد': true,
-        'الإثنين': true,
-        'الثلاثاء': false,
-        'الأربعاء': true,
-        'الخميس': false,
-        'الجمعة': false,
-        'السبت': false,
-      },
-      assignedDomains: List<String>.from(cognitiveDomains),
-      history: [
-        ExerciseRecord(
-          exerciseId: 'demo_1',
-          domain: 'الذاكرة',
-          level: 2,
-          score: 78,
-          durationSeconds: 62,
-          completedAt: now.subtract(const Duration(days: 1, hours: 2)),
-        ),
-        ExerciseRecord(
-          exerciseId: 'demo_2',
-          domain: 'الانتباه',
-          level: 2,
-          score: 85,
-          durationSeconds: 54,
-          completedAt: now.subtract(const Duration(days: 1, hours: 1)),
-        ),
-        ExerciseRecord(
-          exerciseId: 'demo_3',
-          domain: 'سرعة الاستجابة',
-          level: 2,
-          score: 71,
-          durationSeconds: 43,
-          completedAt: now.subtract(const Duration(days: 2)),
-        ),
-        ExerciseRecord(
-          exerciseId: 'demo_4',
-          domain: 'حل المشكلات',
-          level: 2,
-          score: 66,
-          durationSeconds: 88,
-          completedAt: now.subtract(const Duration(days: 3)),
-        ),
-        ExerciseRecord(
-          exerciseId: 'demo_5',
-          domain: 'الإدراك البصري',
-          level: 2,
-          score: 90,
-          durationSeconds: 57,
-          completedAt: now.subtract(const Duration(days: 4)),
-        ),
-        ExerciseRecord(
-          exerciseId: 'demo_6',
-          domain: 'اللغة',
-          level: 2,
-          score: 74,
-          durationSeconds: 70,
-          completedAt: now.subtract(const Duration(days: 5)),
-        ),
-      ],
-      assignedExercises: [
-        AssignedExercise(
-          id: 'demo_ex_1',
-          title: 'تمرين تذكر أسماء الأشياء',
-          domain: 'الذاكرة',
-          instructions: 'شاهد الصور لمدة 5 ثوانٍ ثم اختر الصور التي تذكرتها.',
-          targetRepetitions: 3,
-          completedRepetitions: 1,
-          assignedAt: now.subtract(const Duration(days: 2)),
-          dueDate: now.add(const Duration(days: 3)),
-          doctorName: 'د. سارة العلي',
-        ),
-        AssignedExercise(
-          id: 'demo_ex_2',
-          title: 'تدريب سرعة الاستجابة',
-          domain: 'سرعة الاستجابة',
-          instructions: 'اضغط فور تحول الدائرة إلى اللون الأخضر.',
-          targetRepetitions: 2,
-          completedRepetitions: 0,
-          assignedAt: now.subtract(const Duration(days: 1)),
-          dueDate: now.add(const Duration(days: 5)),
-          doctorName: 'د. سارة العلي',
-        ),
-      ],
-      doctorNotes: [
-        DoctorNote(
-          text: 'تحسن واضح في الانتباه، ننصح بالاستمرار على نفس مستوى الذاكرة.',
-          createdAt: now.subtract(const Duration(days: 2)),
-          doctorName: 'د. سارة العلي',
-        ),
-      ],
-      chatMessages: [
-        ChatMessage(
-          senderRole: 'doctor',
-          senderName: 'د. سارة العلي',
-          text: 'صباح الخير أحمد، كيف كان أداؤك في تمارين هذا الأسبوع؟',
-          sentAt: now.subtract(const Duration(days: 1, hours: 5)),
-          readByDoctor: true,
-          readByPatient: true,
-        ),
-        ChatMessage(
-          senderRole: 'patient',
-          senderName: 'أحمد محمد',
-          text: 'الحمد لله، التمارين كانت جيدة لكن تمرين الذاكرة صعب قليلاً.',
-          sentAt: now.subtract(const Duration(days: 1, hours: 4)),
-          readByDoctor: false,
-          readByPatient: true,
-        ),
-      ],
-      aiNotifications: [
-        {
-          'message': 'تم تعيين تمرين جديد من طبيبك: تمرين تذكر أسماء الأشياء',
-          'time': now.subtract(const Duration(days: 2)).toIso8601String(),
-          'isAlert': false,
-        },
-      ],
-    );
-
-    final second = PatientUser(
-      fullName: 'سمر خالد',
-      email: 'samar@patient.app',
-      password: '123456',
-      patientCode: 'P-1002',
-      currentLevel: 1,
-      assessmentStatus: 'reviewed',
-      baselineScores: {
-        'الذاكرة': 58,
-        'الانتباه': 62,
-        'سرعة الاستجابة': 55,
-        'حل المشكلات': 67,
-        'الإدراك البصري': 71,
-      },
-      baselineAssessedAt: now.subtract(const Duration(days: 21)),
-      phone: '0599555666',
-      age: 49,
-      gender: 'أنثى',
-      strokeDate: '2025/11/02',
-      diagnosis: 'جلطة دماغية',
-      affectedSide: 'الجانب الأيمن',
-      emergencyContact: 'محمد خالد - 0599777888',
-      address: 'غزة - النصر',
-      nextAppointment: '2026/12/12 09:30',
-      doctorName: 'د. سارة العلي',
-      schedule: {
-        'الأحد': true,
-        'الإثنين': false,
-        'الثلاثاء': true,
-        'الأربعاء': false,
-        'الخميس': true,
-        'الجمعة': false,
-        'السبت': false,
-      },
-      assignedDomains: List<String>.from(cognitiveDomains),
-      history: [
-        ExerciseRecord(
-          exerciseId: 'samar_1',
-          domain: 'الذاكرة',
-          level: 1,
-          score: 60,
-          durationSeconds: 72,
-          completedAt: now.subtract(const Duration(days: 2)),
-        ),
-        ExerciseRecord(
-          exerciseId: 'samar_2',
-          domain: 'اللغة',
-          level: 1,
-          score: 55,
-          durationSeconds: 80,
-          completedAt: now.subtract(const Duration(days: 3)),
-        ),
-      ],
-      assignedExercises: [
-        AssignedExercise(
-          id: 'samar_ex_1',
-          title: 'تمرين مطابقة الكلمات بالصور',
-          domain: 'اللغة',
-          instructions: 'اختر الصورة الصحيحة التي تعبر عن الكلمة الظاهرة.',
-          targetRepetitions: 2,
-          completedRepetitions: 0,
-          assignedAt: now.subtract(const Duration(days: 1)),
-          dueDate: now.add(const Duration(days: 6)),
-          doctorName: 'د. سارة العلي',
-        ),
-      ],
-      chatMessages: [
-        ChatMessage(
-          senderRole: 'patient',
-          senderName: 'سمر خالد',
-          text: 'دكتورة، هل يمكن تخفيف عدد التمارين هذا الأسبوع؟',
-          sentAt: now.subtract(const Duration(hours: 6)),
-          readByDoctor: false,
-          readByPatient: true,
-        ),
-      ],
-    );
-
-    return {first.email: first, second.email: second};
-  }
 }

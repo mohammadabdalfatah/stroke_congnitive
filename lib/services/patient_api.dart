@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class PatientApi {
@@ -8,24 +7,21 @@ class PatientApi {
 
   static final PatientApi instance = PatientApi._();
 
-  /// نفس منطق عميل API الموحّد: مسار نسبي على الويب، وعنوان المحاكي على
-  /// أندرويد، وعنوان محلي على بقية المنصات.
+  /// الخادم المنشور المشترك مع الويب، مع إمكانية تجاوزه محليًا عبر
+  /// `--dart-define=REHAB_API_URL=...`.
+  static const String _productionBase =
+      'https://stroke-congnitive-web-main-zz.onrender.com/api';
   static const String _envBase =
       String.fromEnvironment('REHAB_API_URL', defaultValue: '');
+  static const Duration _timeout = Duration(seconds: 45);
 
-  static String get baseUrl {
-    if (_envBase.isNotEmpty) return _envBase;
-    if (kIsWeb) return '/api';
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:8000/api';
-    }
-    return 'http://127.0.0.1:8000/api';
-  }
+  static String get baseUrl =>
+      _envBase.isNotEmpty ? _envBase : _productionBase;
 
   Future<Map<String, dynamic>> getHome(String patientCode) async {
     final response = await http
         .get(Uri.parse('$baseUrl/therapist/patient-app/$patientCode/home'))
-        .timeout(const Duration(seconds: 8));
+        .timeout(_timeout);
     return _decode(response);
   }
 
@@ -41,7 +37,7 @@ class PatientApi {
             'durationMinutes': 2
           }),
         )
-        .timeout(const Duration(seconds: 8));
+        .timeout(_timeout);
     return _decode(response);
   }
 
@@ -70,7 +66,7 @@ class PatientApi {
             'completedAt': DateTime.now().toUtc().toIso8601String(),
           }),
         )
-        .timeout(const Duration(seconds: 8));
+        .timeout(_timeout);
     return _decode(response);
   }
 
@@ -86,7 +82,7 @@ class PatientApi {
           body: jsonEncode(
               {'patientCode': patientCode, 'kind': kind, 'message': message}),
         )
-        .timeout(const Duration(seconds: 8));
+        .timeout(_timeout);
     return _decode(response);
   }
 
@@ -100,7 +96,7 @@ class PatientApi {
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode(profile),
         )
-        .timeout(const Duration(seconds: 8));
+        .timeout(_timeout);
     return _decode(response);
   }
 

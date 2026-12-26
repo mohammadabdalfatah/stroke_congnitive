@@ -39,9 +39,13 @@ void main() {
 
   testWidgets('Doctor home and follow-up pages render', (tester) async {
     final patient = await preparePatient();
-    AppState.instance.loginDoctor(
-      AppState.demoDoctorEmail,
-      AppState.demoDoctorPassword,
+    AppState.instance.activeDoctor = DoctorUser(
+      fullName: 'د. اختبار',
+      email: 'doctor.test@example.com',
+      password: '',
+      specialty: 'أخصائي التأهيل المعرفي',
+      hospital: 'منصة التأهيل المعرفي',
+      phone: '',
     );
 
     await tester.pumpWidget(wrap(const DoctorHomePage()));

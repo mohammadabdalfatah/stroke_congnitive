@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 /// خطأ موحّد قادم من الخادم مع رسالة عربية جاهزة للعرض.
@@ -17,28 +16,24 @@ class ApiException implements Exception {
   String toString() => message;
 }
 
-/// عميل HTTP واحد لكل طلبات التطبيق إلى نظام الويب نفسه.
+/// عميل HTTP واحد لكل طلبات التطبيق إلى الخادم المشترك مع الويب.
 ///
-/// على الويب يستخدم المسار النسبي `/api` حتى تعمل النسخة المنشورة على نفس
-/// النطاق، وعلى محاكي أندرويد يستخدم عنوان الجهاز المضيف 10.0.2.2.
+/// الإنتاج: الخادم المنشور على Render. للتطوير المحلي يمكن تمرير عنوان آخر عبر
+/// `--dart-define=REHAB_API_URL=http://10.0.2.2:8000/api`.
 class ApiClient {
   ApiClient._();
 
   static final ApiClient instance = ApiClient._();
 
+  static const String _productionBase =
+      'https://stroke-congnitive-web-main-zz.onrender.com/api';
   static const String _envBase =
       String.fromEnvironment('REHAB_API_URL', defaultValue: '');
+  static const Duration _timeout = Duration(seconds: 45);
 
   String? token;
 
-  String get baseUrl {
-    if (_envBase.isNotEmpty) return _envBase;
-    if (kIsWeb) return '/api';
-    if (defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2:8000/api';
-    }
-    return 'http://127.0.0.1:8000/api';
-  }
+  String get baseUrl => _envBase.isNotEmpty ? _envBase : _productionBase;
 
   Future<dynamic> get(
     String path, {
@@ -106,27 +101,27 @@ class ApiClient {
         case 'GET':
           response = await http
               .get(uri, headers: headers)
-              .timeout(const Duration(seconds: 25));
+              .timeout(_timeout);
           break;
         case 'POST':
           response = await http
               .post(uri, headers: headers, body: jsonEncode(body))
-              .timeout(const Duration(seconds: 25));
+              .timeout(_timeout);
           break;
         case 'PUT':
           response = await http
               .put(uri, headers: headers, body: jsonEncode(body))
-              .timeout(const Duration(seconds: 25));
+              .timeout(_timeout);
           break;
         case 'PATCH':
           response = await http
               .patch(uri, headers: headers, body: jsonEncode(body))
-              .timeout(const Duration(seconds: 25));
+              .timeout(_timeout);
           break;
         case 'DELETE':
           response = await http
               .delete(uri, headers: headers)
-              .timeout(const Duration(seconds: 25));
+              .timeout(_timeout);
           break;
         default:
           throw ApiException('نوع الطلب غير مدعوم');

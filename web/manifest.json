@@ -1,11 +1,11 @@
 {
-    "name": "stroke_cognitive_app",
-    "short_name": "stroke_cognitive_app",
+    "name": "منصة التأهيل المعرفي",
+    "short_name": "التأهيل المعرفي",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#123B66",
+    "theme_color": "#123B66",
+    "description": "منصة التأهيل المعرفي بعد السكتة الدماغية — تطبيق المريض والفريق العلاجي.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

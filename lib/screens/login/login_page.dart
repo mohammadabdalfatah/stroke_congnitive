@@ -160,16 +160,6 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  void _fillDemo(String email, String password) {
-    setState(() {
-      _challenge = null;
-      _otpController.clear();
-      _error = '';
-      _emailController.text = email;
-      _passwordController.text = password;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = AppState.instance;
@@ -219,55 +209,11 @@ class _LoginPageState extends State<LoginPage> {
                   else
                     _loginForm(),
                   if (challenge == null) ...[
-                    const SizedBox(height: 18),
-                    Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF0FDFA),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                            color: const Color(0xFF159A9C).withOpacity(0.25)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: const [
-                              Icon(Icons.bolt_rounded,
-                                  color: Color(0xFF159A9C), size: 18),
-                              SizedBox(width: 6),
-                              Text(
-                                'حسابات تجريبية — اضغط للتعبئة',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: Color(0xFF123B66),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 6,
-                            children: [
-                              _demoChip('مريض', 'demo@patient.app', '123456'),
-                              _demoChip(
-                                  'طبيب', 'doctor@rehab.app', '123456'),
-                              _demoChip(
-                                  'طبيب OTP', 'otp@rehab.app', '123456'),
-                              _demoChip(
-                                  'مدير', 'admin@rehab.app', 'admin123'),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     const Text(
-                      'يُنشئ المعالج أو مدير المنصة حسابات المرضى. للتجربة استخدم الحسابات أعلاه.',
+                      'يُنشئ المعالج أو مدير المنصة الحسابات الرسمية للمرضى والأطباء.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 10, color: Colors.grey),
+                      style: TextStyle(fontSize: 10.5, color: Colors.grey),
                     ),
                   ],
                 ],
@@ -454,14 +400,6 @@ class _LoginPageState extends State<LoginPage> {
           ],
         ),
       ],
-    );
-  }
-
-  Widget _demoChip(String label, String email, String password) {
-    return ActionChip(
-      avatar: const Icon(Icons.person_outline_rounded, size: 14),
-      label: Text(label, style: const TextStyle(fontSize: 10.5)),
-      onPressed: () => _fillDemo(email, password),
     );
   }
 }
