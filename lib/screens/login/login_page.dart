@@ -322,7 +322,7 @@ class _LoginPageState extends State<LoginPage> {
                 const SizedBox(width: 7),
                 Expanded(
                   child: Text(
-                    'رمز العرض التجريبي: ${challenge.devCode}',
+                    'رمز التحقق: ${challenge.devCode}',
                     style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,

@@ -596,7 +596,7 @@ class AppState extends ChangeNotifier {
 
   Future<void> _loadData() async {
     try {
-      final data = await platform_storage.read('patients_data_final_v10.json');
+      final data = await platform_storage.read('patients_data_final_v11.json');
       if (data != null) {
         final decoded = json.decode(data) as Map<String, dynamic>;
         _registeredPatients = decoded.map(
@@ -608,18 +608,8 @@ class AppState extends ChangeNotifier {
       _registeredPatients = {};
     }
 
-    // إزالة أي بصمات تجريبية قديمة محفوظة على الجهاز من الإصدارات السابقة.
-    final beforePurge = _registeredPatients.length;
-    _registeredPatients.removeWhere(
-      (key, value) =>
-          key == 'demo@patient.app' ||
-          key == 'samar@patient.app' ||
-          value.patientCode == 'P-1001' ||
-          value.patientCode == 'P-1002',
-    );
-    if (_registeredPatients.length != beforePurge) {
-      await _saveData();
-    }
+    // إفراغ مخزن الإصدار السابق بالكامل حتى لا تبقى أي حسابات محفوظة قديمة.
+    await platform_storage.write('patients_data_final_v10.json', '{}');
 
     notifyListeners();
   }
@@ -629,7 +619,7 @@ class AppState extends ChangeNotifier {
       final data = json.encode(
         _registeredPatients.map((key, value) => MapEntry(key, value.toJson())),
       );
-      await platform_storage.write('patients_data_final_v10.json', data);
+      await platform_storage.write('patients_data_final_v11.json', data);
     } catch (e) {
       debugPrint('Error saving: $e');
     }
